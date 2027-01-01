@@ -15,67 +15,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; background: #F4F7F6; font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      .print-modal-wrapper { position: static !important; inset: auto !important; background: transparent !important; padding: 0 !important; display: block !important; }
+      .printable-report { max-width: 100% !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border: none !important; border-radius: 0 !important; }
+    }
+  </style>
 </head>
 <body>
   <div id="root"></div>
-
   <script type="text/babel">
     const { useState, useEffect, useMemo, useRef } = React;
     const {
-      LayoutDashboard,
-      PlusCircle,
-      History,
-      Settings,
-      Download,
-      Trash2,
-      Edit3,
-      Building2,
-      Stethoscope,
-      Laptop,
-      Calendar,
-      Clock,
-      TrendingUp,
-      DollarSign,
-      Plus,
-      Minus,
-      CheckCircle2,
-      AlertCircle,
-      Activity,
-      Upload,
-      X,
-      Loader2,
-      Wallet,
-      Eye,
-      EyeOff,
-      AlertTriangle,
-      Check,
-      RefreshCw,
-      ChevronDown,
-      ChevronUp,
-      ChevronLeft,
-      ChevronRight,
-      Printer,
-      Sparkles,
-      Scale,
-      FileText
+      LayoutDashboard, PlusCircle, History, Settings, Download, Trash2, Edit3,
+      Building2, Stethoscope, Laptop, Calendar, Clock, TrendingUp, DollarSign,
+      Plus, Minus, CheckCircle2, AlertCircle, Activity, Upload, X, Loader2,
+      Wallet, Eye, EyeOff, AlertTriangle, Check, RefreshCw, ChevronDown,
+      ChevronUp, ChevronLeft, ChevronRight, Printer, Sparkles, Scale, FileText
     } = window.lucideReact || window.LucideReact;
     const {
-      ResponsiveContainer,
-      BarChart,
-      Bar,
-      ScatterChart,
-      Scatter,
-      ZAxis,
-      Cell,
-      XAxis,
-      YAxis,
-      Tooltip,
-      Legend,
-      CartesianGrid,
-      ReferenceLine
+      ResponsiveContainer, BarChart, Bar, ScatterChart, Scatter, ZAxis, Cell,
+      XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine
     } = Recharts;
 
-    // ==================== CONSTANTES E CHAVES DE ARMAZENAMENTO ====================
     const STORAGE_KEYS = {
       RECORDS: 'plantaometrics_records_v1',
       SETTINGS: 'plantaometrics_settings_v1',
@@ -85,38 +51,12 @@
       SHEETS_URL: 'plantaometrics_sheets_url_v1'
     };
 
-    // Link do seu conector privado do Google Sheets (Apps Script)
     const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyjEfBN2LUikoNd28j0y7Lqjbq3zOSPwDyrFudXSXJlHl4V4Gh0koV2XmEYReNKAwxZxQ/exec';
 
-    // Empresas/vínculos padrão (podem ser ocultados sem apagar histórico)
     const DEFAULT_COMPANIES = [
-      {
-        id: 'irImar',
-        name: 'IriMar Saúde',
-        type: 'builtin',
-        color: '#6B2137',
-        regime: 'PJ / NF',
-        prazoDias: 30,
-        hidden: false
-      },
-      {
-        id: 'hpSaude',
-        name: 'HP Saúde',
-        type: 'builtin',
-        color: '#0F766E',
-        regime: 'Sócia / SCP',
-        prazoDias: 60,
-        hidden: false
-      },
-      {
-        id: 'online',
-        name: 'Online / Pix PJ',
-        type: 'builtin',
-        color: '#0369A1',
-        regime: 'NF PJ',
-        prazoDias: 0,
-        hidden: false
-      }
+      { id: 'irImar', name: 'IriMar Saúde', type: 'builtin', color: '#6B2137', regime: 'PJ / NF', prazoDias: 30, hidden: false },
+      { id: 'hpSaude', name: 'HP Saúde', type: 'builtin', color: '#0F766E', regime: 'Sócia / SCP', prazoDias: 60, hidden: false },
+      { id: 'online', name: 'Online / Pix PJ', type: 'builtin', color: '#0369A1', regime: 'NF PJ', prazoDias: 0, hidden: false }
     ];
 
     const CUSTOM_COMPANY_COLORS = [
@@ -128,15 +68,12 @@
       { label: 'Grafite', value: '#334155' }
     ];
 
-    // Configurações padrão da Dra. Júlia Sirtoli
     const DEFAULT_SETTINGS = {
       irImarFixoMensal: 1000,
       irImarParticular: 126,
       irImarUnimed: 75,
       irImarImpostoPct: 6,
-      irImarProcedimentos: [
-        { id: 'lavagem-otologica', name: 'Lavagem Otológica', value: 80 }
-      ],
+      irImarProcedimentos: [{ id: 'lavagem-otologica', name: 'Lavagem Otológica', value: 80 }],
       hpPlantao12h: 1100,
       hpPlantao8h: 900,
       hpPlantao4h: 450,
@@ -145,16 +82,11 @@
       onlineImpostoPct: 6
     };
 
-    // Plantões históricos da HP removidos conforme solicitado
     const INITIAL_HP_PERFORMANCE = [];
 
-    // ==================== FUNÇÕES UTILITÁRIAS ====================
     const getTodayStr = () => {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     };
 
     const formatDateBR = (isoDate) => {
@@ -169,15 +101,11 @@
       return `${m}/${y}`;
     };
 
-    const formatCurrency = (val) => {
-      const num = Number(val) || 0;
-      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    };
+    const formatCurrency = (val) => (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
     const getDefaultHoursForIrImar = (dateStr) => {
       if (!dateStr) return 8;
-      const d = new Date(`${dateStr}T12:00:00`);
-      return d.getDay() === 6 ? 4 : 8;
+      return new Date(`${dateStr}T12:00:00`).getDay() === 6 ? 4 : 8;
     };
 
     const calcDueDateFromCompetence = (competenceMonth, delayDays = 30) => {
@@ -186,137 +114,93 @@
       if (Number.isNaN(y) || Number.isNaN(m)) return getTodayStr();
       const endOfMonth = new Date(y, m, 0);
       endOfMonth.setDate(endOfMonth.getDate() + (Number(delayDays) || 0));
-      const yy = endOfMonth.getFullYear();
-      const mm = String(endOfMonth.getMonth() + 1).padStart(2, '0');
-      const dd = String(endOfMonth.getDate()).padStart(2, '0');
-      return `${yy}-${mm}-${dd}`;
+      return `${endOfMonth.getFullYear()}-${String(endOfMonth.getMonth() + 1).padStart(2, '0')}-${String(endOfMonth.getDate()).padStart(2, '0')}`;
     };
 
-    // Carrega Tesseract.js sob demanda para OCR 100% local no navegador
-    const loadTesseractScript = () => {
-      return new Promise((resolve, reject) => {
-        if (window.Tesseract) {
-          resolve(window.Tesseract);
-          return;
-        }
-        const existing = document.getElementById('tesseract-cdn-script');
-        if (existing) {
-          existing.addEventListener('load', () => resolve(window.Tesseract));
-          existing.addEventListener('error', reject);
-          return;
-        }
-        const script = document.createElement('script');
-        script.id = 'tesseract-cdn-script';
-        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-        script.async = true;
-        script.onload = () => resolve(window.Tesseract);
-        script.onerror = reject;
-        document.body.appendChild(script);
-      });
-    };
+    const loadTesseractScript = () => new Promise((resolve, reject) => {
+      if (window.Tesseract) { resolve(window.Tesseract); return; }
+      const existing = document.getElementById('tesseract-cdn-script');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.Tesseract));
+        existing.addEventListener('error', reject);
+        return;
+      }
+      const script = document.createElement('script');
+      script.id = 'tesseract-cdn-script';
+      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      script.async = true;
+      script.onload = () => resolve(window.Tesseract);
+      script.onerror = reject;
+      document.body.appendChild(script);
+    });
 
-    // Pré-processamento suave + fatiamento vertical para prints grandes da IriMar
-    const sliceImageForOCR = (file) => {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-        img.onload = () => {
-          try {
-            const targetWidth = Math.min(1800, Math.max(1400, img.width * 1.5));
-            const scale = targetWidth / img.width;
-            const scaledHeight = Math.round(img.height * scale);
-
-            const fullCanvas = document.createElement('canvas');
-            fullCanvas.width = Math.round(targetWidth);
-            fullCanvas.height = scaledHeight;
-            const ctx = fullCanvas.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, fullCanvas.width, fullCanvas.height);
-            ctx.drawImage(img, 0, 0, fullCanvas.width, fullCanvas.height);
-
-            const imgData = ctx.getImageData(0, 0, fullCanvas.width, fullCanvas.height);
-            const data = imgData.data;
-            for (let i = 0; i < data.length; i += 4) {
-              const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-              const contrast = Math.min(255, Math.max(0, (gray - 128) * 1.18 + 128));
-              data[i] = contrast;
-              data[i + 1] = contrast;
-              data[i + 2] = contrast;
-            }
-            ctx.putImageData(imgData, 0, 0);
-
-            const maxSliceH = 1400;
-            const overlap = 220;
-            const slices = [];
-
-            if (scaledHeight <= maxSliceH + 150) {
-              slices.push(fullCanvas.toDataURL('image/png'));
-            } else {
-              let y = 0;
-              while (y < scaledHeight) {
-                const sliceH = Math.min(maxSliceH, scaledHeight - y);
-                const sliceCanvas = document.createElement('canvas');
-                sliceCanvas.width = fullCanvas.width;
-                sliceCanvas.height = sliceH;
-                const sCtx = sliceCanvas.getContext('2d');
-                sCtx.drawImage(fullCanvas, 0, y, fullCanvas.width, sliceH, 0, 0, fullCanvas.width, sliceH);
-                slices.push(sliceCanvas.toDataURL('image/png'));
-                if (y + sliceH >= scaledHeight) break;
-                y += maxSliceH - overlap;
-              }
-            }
-            URL.revokeObjectURL(url);
-            resolve(slices);
-          } catch (err) {
-            URL.revokeObjectURL(url);
-            reject(err);
+    const sliceImageForOCR = (file) => new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        try {
+          const targetWidth = Math.min(1800, Math.max(1400, img.width * 1.5));
+          const scale = targetWidth / img.width;
+          const scaledHeight = Math.round(img.height * scale);
+          const fullCanvas = document.createElement('canvas');
+          fullCanvas.width = Math.round(targetWidth);
+          fullCanvas.height = scaledHeight;
+          const ctx = fullCanvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, fullCanvas.width, fullCanvas.height);
+          ctx.drawImage(img, 0, 0, fullCanvas.width, fullCanvas.height);
+          const imgData = ctx.getImageData(0, 0, fullCanvas.width, fullCanvas.height);
+          const data = imgData.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            const contrast = Math.min(255, Math.max(0, (gray - 128) * 1.18 + 128));
+            data[i] = contrast; data[i + 1] = contrast; data[i + 2] = contrast;
           }
-        };
-        img.onerror = (err) => {
+          ctx.putImageData(imgData, 0, 0);
+          const maxSliceH = 1400, overlap = 220, slices = [];
+          if (scaledHeight <= maxSliceH + 150) {
+            slices.push(fullCanvas.toDataURL('image/png'));
+          } else {
+            let y = 0;
+            while (y < scaledHeight) {
+              const sliceH = Math.min(maxSliceH, scaledHeight - y);
+              const sliceCanvas = document.createElement('canvas');
+              sliceCanvas.width = fullCanvas.width; sliceCanvas.height = sliceH;
+              sliceCanvas.getContext('2d').drawImage(fullCanvas, 0, y, fullCanvas.width, sliceH, 0, 0, fullCanvas.width, sliceH);
+              slices.push(sliceCanvas.toDataURL('image/png'));
+              if (y + sliceH >= scaledHeight) break;
+              y += maxSliceH - overlap;
+            }
+          }
           URL.revokeObjectURL(url);
-          reject(err);
-        };
-        img.src = url;
-      });
-    };
+          resolve(slices);
+        } catch (err) { URL.revokeObjectURL(url); reject(err); }
+      };
+      img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+      img.src = url;
+    });
 
-    // Interpreta o texto extraído da agenda IriMar
     const parseIrImarOCRText = (rawText) => {
       const text = rawText || '';
       let detectedDate = null;
-
       const dateMatch = text.match(/(\d{2})\/(\d{2})\/(\d{4})/);
       if (dateMatch) {
         const [, dd, mm, yyyy] = dateMatch;
-        if (Number(dd) >= 1 && Number(dd) <= 31 && Number(mm) >= 1 && Number(mm) <= 12) {
-          detectedDate = `${yyyy}-${mm}-${dd}`;
-        }
+        if (Number(dd) >= 1 && Number(dd) <= 31 && Number(mm) >= 1 && Number(mm) <= 12) detectedDate = `${yyyy}-${mm}-${dd}`;
       }
-
-      const lines = text
-        .split('\n')
-        .map((l) => l.trim())
-        .filter(Boolean);
-
+      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
       const items = [];
       const timeRegex = /^(\d{2}:\d{2})\b/;
       const untilRegex = /^at[ée]\s*\d{2}:\d{2}/i;
-
       let currentBlock = null;
-
       const flushBlock = () => {
         if (!currentBlock) return;
         const joined = currentBlock.lines.join(' ');
-        const norm = joined
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '');
-
+        const norm = joined.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const isCanceled = /cancelad|faltou|desmarcad/.test(norm);
         const isRetorno = /retorn|retom|ret0rn|reconsult/.test(norm);
         const isUnimed = /unimed|convenio|plano/.test(norm);
         const isParticular = /particular|part\b/.test(norm);
-
         let type = 'ignorar';
         if (!isCanceled) {
           if (isRetorno) type = 'retorno';
@@ -324,146 +208,40 @@
           else if (isParticular) type = 'particular';
           else if (/atendid|consulta|rotina/.test(norm)) type = 'particular';
         }
-
-        const candidateName =
-          currentBlock.lines
-            .map((l) =>
-              l
-                .replace(/^\d{2}:\d{2}\s*/, '')
-                .replace(/at[ée]\s*\d{2}:\d{2}/gi, '')
-                .replace(/\b(atendida|cancelada|faltou|particular|unimed|consulta de rotina|retorno)\b/gi, '')
-                .replace(/[·•|_-]+/g, ' ')
-                .trim()
-            )
-            .find((l) => l.length >= 5 && /[A-Za-zÀ-ÿ]{3,}/.test(l)) || `Horário ${currentBlock.time}`;
-
-        items.push({
-          id: `ocr-${currentBlock.time}-${items.length}`,
-          time: currentBlock.time,
-          patient: candidateName.slice(0, 42),
-          type,
-          raw: joined.slice(0, 120)
-        });
+        const candidateName = currentBlock.lines
+          .map((l) => l.replace(/^\d{2}:\d{2}\s*/, '').replace(/at[ée]\s*\d{2}:\d{2}/gi, '').replace(/\b(atendida|cancelada|faltou|particular|unimed|consulta de rotina|retorno)\b/gi, '').replace(/[·•|_-]+/g, ' ').trim())
+          .find((l) => l.length >= 5 && /[A-Za-zÀ-ÿ]{3,}/.test(l)) || `Horário ${currentBlock.time}`;
+        items.push({ id: `ocr-${currentBlock.time}-${items.length}`, time: currentBlock.time, patient: candidateName.slice(0, 42), type, raw: joined.slice(0, 120) });
         currentBlock = null;
       };
-
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        if (untilRegex.test(line)) {
-          if (currentBlock) currentBlock.lines.push(line);
-          continue;
-        }
+        if (untilRegex.test(line)) { if (currentBlock) currentBlock.lines.push(line); continue; }
         const m = line.match(timeRegex);
         if (m) {
-          const timeVal = m[1];
-          if (currentBlock && currentBlock.lines.length === 1 && line.length <= 10) {
-            currentBlock.lines.push(line);
-            continue;
-          }
+          if (currentBlock && currentBlock.lines.length === 1 && line.length <= 10) { currentBlock.lines.push(line); continue; }
           flushBlock();
-          currentBlock = { time: timeVal, lines: [line] };
-        } else if (currentBlock) {
-          currentBlock.lines.push(line);
-        }
+          currentBlock = { time: m[1], lines: [line] };
+        } else if (currentBlock) currentBlock.lines.push(line);
       }
       flushBlock();
-
       const uniqueMap = new Map();
-      items.forEach((it) => {
-        if (!uniqueMap.has(it.time)) {
-          uniqueMap.set(it.time, it);
-        }
-      });
-
-      return {
-        detectedDate,
-        items: Array.from(uniqueMap.values())
-      };
+      items.forEach((it) => { if (!uniqueMap.has(it.time)) uniqueMap.set(it.time, it); });
+      return { detectedDate, items: Array.from(uniqueMap.values()) };
     };
 
-    // ==================== COMPONENTE PRINCIPAL ====================
     function App() {
-      const [records, setRecords] = useState(() => {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEYS.RECORDS);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed)) {
-              return parsed.filter((r) => !r.isSample);
-            }
-          }
-          return [];
-        } catch {
-          return [];
-        }
-      });
+      const [records, setRecords] = useState(() => { try { const s = localStorage.getItem(STORAGE_KEYS.RECORDS); const p = s ? JSON.parse(s) : []; return Array.isArray(p) ? p.filter((r) => !r.isSample) : []; } catch { return []; } });
+      const [settings, setSettings] = useState(() => { try { const s = localStorage.getItem(STORAGE_KEYS.SETTINGS); return s ? { ...DEFAULT_SETTINGS, ...JSON.parse(s) } : DEFAULT_SETTINGS; } catch { return DEFAULT_SETTINGS; } });
+      const [hpPerformance, setHpPerformance] = useState(() => { try { const s = localStorage.getItem(STORAGE_KEYS.HP_PERF); const p = s ? JSON.parse(s) : null; return Array.isArray(p) ? p : INITIAL_HP_PERFORMANCE; } catch { return INITIAL_HP_PERFORMANCE; } });
+      const [companies, setCompanies] = useState(() => { try { const s = localStorage.getItem(STORAGE_KEYS.COMPANIES); const p = s ? JSON.parse(s) : null; return Array.isArray(p) && p.length > 0 ? p : DEFAULT_COMPANIES; } catch { return DEFAULT_COMPANIES; } });
+      const [payments, setPayments] = useState(() => { try { const s = localStorage.getItem(STORAGE_KEYS.PAYMENTS); const p = s ? JSON.parse(s) : []; return Array.isArray(p) ? p : []; } catch { return []; } });
 
-      const [settings, setSettings] = useState(() => {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-          if (saved) {
-            return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
-          }
-          return DEFAULT_SETTINGS;
-        } catch {
-          return DEFAULT_SETTINGS;
-        }
-      });
-
-      const [hpPerformance, setHpPerformance] = useState(() => {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEYS.HP_PERF);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed)) return parsed;
-          }
-          return INITIAL_HP_PERFORMANCE;
-        } catch {
-          return INITIAL_HP_PERFORMANCE;
-        }
-      });
-
-      const [companies, setCompanies] = useState(() => {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEYS.COMPANIES);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-          }
-          return DEFAULT_COMPANIES;
-        } catch {
-          return DEFAULT_COMPANIES;
-        }
-      });
-
-      const [payments, setPayments] = useState(() => {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            return Array.isArray(parsed) ? parsed : [];
-          }
-          return [];
-        } catch {
-          return [];
-        }
-      });
-
-      useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records)); } catch {}
-      }, [records]);
-      useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch {}
-      }, [settings]);
-      useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEYS.HP_PERF, JSON.stringify(hpPerformance)); } catch {}
-      }, [hpPerformance]);
-      useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(companies)); } catch {}
-      }, [companies]);
-      useEffect(() => {
-        try { localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(payments)); } catch {}
-      }, [payments]);
+      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records)); } catch {} }, [records]);
+      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch {} }, [settings]);
+      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.HP_PERF, JSON.stringify(hpPerformance)); } catch {} }, [hpPerformance]);
+      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(companies)); } catch {} }, [companies]);
+      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(payments)); } catch {} }, [payments]);
 
       const [activeTab, setActiveTab] = useState('dashboard');
       const [selectedMonth, setSelectedMonth] = useState(() => getTodayStr().slice(0, 7));
@@ -471,6 +249,13 @@
       const [historyFilter, setHistoryFilter] = useState('todos');
       const [toast, setToast] = useState(null);
       const [sheetsSyncing, setSheetsSyncing] = useState(false);
+
+      const selectedYear = (selectedMonth || getTodayStr().slice(0, 7)).slice(0, 4);
+
+      const showToast = (msg, type = 'success') => {
+        setToast({ msg, type });
+        setTimeout(() => setToast((prev) => (prev && prev.msg === msg ? null : prev)), 3500);
+      };
 
       const handleSaveToSheets = async () => {
         setSheetsSyncing(true);
@@ -507,5 +292,1073 @@
             showToast('A planilha ainda está vazia ou sem acesso.', 'info');
           }
         } catch {
-          showToast(
-            'O navegador bloqueou a leitura direta (normal se
+          showToast('Não foi possível ler diretamente do Sheets. Verifique a implantação ou use Restaurar Backup.', 'info');
+        } finally {
+          setSheetsSyncing(false);
+        }
+      };
+
+      const handleShiftYear = (delta) => {
+        const curY = Number(selectedYear) || new Date().getFullYear();
+        const curM = (selectedMonth || getTodayStr().slice(0, 7)).slice(5, 7) || '01';
+        setSelectedMonth(`${curY + delta}-${curM}`);
+      };
+
+      const [editingId, setEditingId] = useState(null);
+      const [formClinic, setFormClinic] = useState('irImar');
+      const [formDate, setFormDate] = useState(() => getTodayStr());
+      const [formHours, setFormHours] = useState(() => getDefaultHoursForIrImar(getTodayStr()));
+      const [formParticulares, setFormParticulares] = useState(0);
+      const [formUnimed, setFormUnimed] = useState(0);
+      const [formRetornos, setFormRetornos] = useState(0);
+      const [formProcedimentos, setFormProcedimentos] = useState({});
+      const [formHpUnit, setFormHpUnit] = useState('Praia de Leste');
+      const [formHpType, setFormHpType] = useState('12h');
+      const [formHpCustomVal, setFormHpCustomVal] = useState('');
+      const [formOnlineQtd, setFormOnlineQtd] = useState(1);
+      const [formOnlineCustomTotal, setFormOnlineCustomTotal] = useState('');
+      const [formCustomQtd, setFormCustomQtd] = useState(1);
+      const [formCustomValue, setFormCustomValue] = useState('');
+      const [formNotes, setFormNotes] = useState('');
+      const [formSpecialBonusPct, setFormSpecialBonusPct] = useState(0);
+      const [formSpecialLabel, setFormSpecialLabel] = useState('');
+      const [mergeSameDayMode, setMergeSameDayMode] = useState('merge');
+      const [showReportModal, setShowReportModal] = useState(false);
+
+      const [ocrLoading, setOcrLoading] = useState(false);
+      const [ocrProgress, setOcrProgress] = useState(0);
+      const [ocrItems, setOcrItems] = useState([]);
+      const [ocrPreviewUrl, setOcrPreviewUrl] = useState(null);
+      const [ocrRawText, setOcrRawText] = useState('');
+      const [showOcrDebug, setShowOcrDebug] = useState(false);
+      const [isDraggingPrint, setIsDraggingPrint] = useState(false);
+      const fileInputRef = useRef(null);
+      const backupInputRef = useRef(null);
+
+      const [perfSubTab, setPerfSubTab] = useState('comparacao');
+      const [hpMonthFilter, setHpMonthFilter] = useState('todos');
+      const [hpUnitFilter, setHpUnitFilter] = useState('todas');
+      const [compOnlineMinPerConsult, setCompOnlineMinPerConsult] = useState(45);
+      const [compSwapSource, setCompSwapSource] = useState('hp12');
+
+      const [simSlotMin, setSimSlotMin] = useState(45);
+      const [simOccupancyPct, setSimOccupancyPct] = useState(80);
+      const [simParticularPct, setSimParticularPct] = useState(50);
+      const [simReturnPct, setSimReturnPct] = useState(20);
+      const [simShiftHours, setSimShiftHours] = useState(8);
+
+      const [negTargetMonthly, setNegTargetMonthly] = useState(10000);
+      const [negTargetIsNet, setNegTargetIsNet] = useState(true);
+      const [negDays8h, setNegDays8h] = useState(12);
+      const [negDays4h, setNegDays4h] = useState(4);
+      const [negProposedFixo, setNegProposedFixo] = useState(2500);
+      const [negProposedPart, setNegProposedPart] = useState(140);
+      const [negProposedUni, setNegProposedUni] = useState(95);
+      const [negProposedRet, setNegProposedRet] = useState(0);
+
+      const [newProcName, setNewProcName] = useState('');
+      const [newProcVal, setNewProcVal] = useState('');
+      const [newCompName, setNewCompName] = useState('');
+      const [newCompModel, setNewCompModel] = useState('plantao');
+      const [newCompValue, setNewCompValue] = useState('1000');
+      const [newCompHours, setNewCompHours] = useState('12');
+      const [newCompTax, setNewCompTax] = useState('6');
+      const [newCompDelay, setNewCompDelay] = useState('30');
+      const [newCompRegime, setNewCompRegime] = useState('PJ / NF');
+      const [newCompColor, setNewCompColor] = useState('#4338CA');
+      const [showClearModal, setShowClearModal] = useState(false);
+      const [clearScope, setClearScope] = useState('all');
+
+      const [editingPaymentId, setEditingPaymentId] = useState(null);
+      const [payCompetence, setPayCompetence] = useState(() => getTodayStr().slice(0, 7));
+      const [paySource, setPaySource] = useState('IriMar Saúde');
+      const [payRegime, setPayRegime] = useState('PJ / NF');
+      const [payExpected, setPayExpected] = useState('');
+      const [payReceived, setPayReceived] = useState('0');
+      const [payDelayDays, setPayDelayDays] = useState(30);
+      const [payDueDate, setPayDueDate] = useState(() => calcDueDateFromCompetence(getTodayStr().slice(0, 7), 30));
+      const [payPaidDate, setPayPaidDate] = useState('');
+      const [payNotes, setPayNotes] = useState('');
+      const [payStatusFilter, setPayStatusFilter] = useState('todos');
+      const [payMonthFilter, setPayMonthFilter] = useState('todos');
+
+      const getCompanyMeta = (clinicId, record = null) => {
+        const found = companies.find((c) => c.id === clinicId);
+        if (found) return found;
+        return { id: clinicId, name: record?.clinicName || 'Empresa Arquivada', type: 'custom', color: record?.clinicColor || '#475569', regime: record?.clinicRegime || 'PJ / NF', model: record?.clinicModel || 'plantao', defaultValue: 0, taxPct: Number(record?.clinicTaxPct) || 0, hidden: true };
+      };
+
+      const handleClinicChange = (clinic) => {
+        setFormClinic(clinic);
+        setMergeSameDayMode(clinic === 'hpSaude' ? 'separate' : 'merge');
+        if (clinic === 'irImar') setFormHours(getDefaultHoursForIrImar(formDate));
+        else if (clinic === 'hpSaude') setFormHours(formHpType === '8h' ? 8 : formHpType === '4h' ? 4 : 12);
+        else if (clinic === 'online') setFormHours(1);
+        else {
+          const comp = companies.find((c) => c.id === clinic);
+          if (comp) { setFormHours(Number(comp.defaultHours) || 12); setFormCustomQtd(1); setFormCustomValue(String(comp.defaultValue ?? '')); }
+        }
+      };
+
+      const handleDateChange = (newDate) => {
+        setFormDate(newDate);
+        if (formClinic === 'irImar') setFormHours(getDefaultHoursForIrImar(newDate));
+      };
+
+      const syncCountsFromOcrItems = (itemsList) => {
+        let part = 0, uni = 0, ret = 0;
+        itemsList.forEach((it) => { if (it.type === 'particular') part++; else if (it.type === 'unimed') uni++; else if (it.type === 'retorno') ret++; });
+        setFormParticulares(part); setFormUnimed(uni); setFormRetornos(ret);
+      };
+
+      const processPrintImageFile = async (file) => {
+        if (!file || !file.type.startsWith('image/')) { showToast('Envie uma imagem válida (PNG ou JPG).', 'error'); return; }
+        setOcrLoading(true); setOcrProgress(10); setOcrItems([]); setOcrRawText('');
+        setOcrPreviewUrl(URL.createObjectURL(file));
+        try {
+          const Tesseract = await loadTesseractScript();
+          setOcrProgress(25);
+          const slices = await sliceImageForOCR(file);
+          let fullText = '';
+          for (let idx = 0; idx < slices.length; idx++) {
+            const res = await Tesseract.recognize(slices[idx], 'por', {
+              logger: (m) => { if (m.status === 'recognizing text') setOcrProgress(Math.round(25 + (idx / slices.length) * 70 + m.progress * (70 / slices.length))); }
+            });
+            fullText += '\n' + (res?.data?.text || '');
+          }
+          setOcrRawText(fullText.trim());
+          const parsed = parseIrImarOCRText(fullText);
+          if (parsed.detectedDate) { setFormDate(parsed.detectedDate); setFormHours(getDefaultHoursForIrImar(parsed.detectedDate)); }
+          setOcrItems(parsed.items);
+          syncCountsFromOcrItems(parsed.items);
+          showToast(parsed.items.length > 0 ? `Print lido! ${parsed.items.length} horário(s) encontrado(s).` : 'Não detectamos horários automaticamente.', parsed.items.length > 0 ? 'success' : 'info');
+        } catch { showToast('Não foi possível ler o print. Preencha manualmente.', 'error'); }
+        finally { setOcrLoading(false); setOcrProgress(0); }
+      };
+
+      useEffect(() => {
+        if (activeTab !== 'lancar' || formClinic !== 'irImar') return;
+        const handlePaste = (e) => {
+          const items = e.clipboardData?.items;
+          if (!items) return;
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type.startsWith('image/')) {
+              const file = items[i].getAsFile();
+              if (file) { e.preventDefault(); processPrintImageFile(file); break; }
+            }
+          }
+        };
+        window.addEventListener('paste', handlePaste);
+        return () => window.removeEventListener('paste', handlePaste);
+      }, [activeTab, formClinic]);
+
+      const handleUpdateOcrItemType = (itemId, newType) => {
+        const updated = ocrItems.map((it) => (it.id === itemId ? { ...it, type: newType } : it));
+        setOcrItems(updated); syncCountsFromOcrItems(updated);
+      };
+
+      const handleAddManualOcrItem = () => {
+        const updated = [...ocrItems, { id: `manual-${Date.now()}`, time: '--:--', patient: `Consulta manual #${ocrItems.length + 1}`, type: 'particular', raw: '' }];
+        setOcrItems(updated); syncCountsFromOcrItems(updated);
+      };
+
+      const monthRecords = useMemo(() => records.filter((r) => String(r.date || '').startsWith(selectedMonth)).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))), [records, selectedMonth]);
+
+      const enrichedMonthRecords = useMemo(() => monthRecords.map((r) => {
+        const bonusPct = Number(r.specialBonusPct) || 0;
+        const mult = 1 + bonusPct / 100;
+        const horas = Number(r.hours) || 0;
+        if (r.clinic === 'irImar') {
+          const partVal = (Number(r.particulares) || 0) * (Number(settings.irImarParticular) || 0);
+          const uniVal = (Number(r.unimed) || 0) * (Number(settings.irImarUnimed) || 0);
+          let procVal = 0;
+          if (r.procedimentos && typeof r.procedimentos === 'object') Object.entries(r.procedimentos).forEach(([pid, q]) => { const p = (settings.irImarProcedimentos || []).find((x) => x.id === pid); procVal += (Number(q) || 0) * (Number(p?.value) || 0); });
+          const baseBruto = partVal + uniVal + procVal;
+          const brutoTotal = baseBruto * mult;
+          const liquidoTotal = brutoTotal * (1 - (Number(settings.irImarImpostoPct) || 0) / 100);
+          return { ...r, baseBruto, bonusPct, prodBruta: brutoTotal, brutoTotal, liquidoTotal, rHoraLiquido: horas > 0 ? liquidoTotal / horas : 0, totalAtendimentos: (Number(r.particulares) || 0) + (Number(r.unimed) || 0) + (Number(r.retornos) || 0) };
+        }
+        if (r.clinic === 'hpSaude') {
+          const def = r.hpType === '8h' ? Number(settings.hpPlantao8h) || 900 : r.hpType === '4h' ? Number(settings.hpPlantao4h) || 450 : Number(settings.hpPlantao12h) || 1100;
+          const baseBruto = r.valorBruto !== undefined && r.valorBruto !== null && r.valorBruto !== '' ? Number(r.valorBruto) : def;
+          const brutoTotal = baseBruto * mult;
+          const liquidoTotal = brutoTotal * (1 - (Number(settings.hpImpostoPct) || 0) / 100);
+          return { ...r, baseBruto, bonusPct, prodBruta: brutoTotal, brutoTotal, liquidoTotal, rHoraLiquido: horas > 0 ? liquidoTotal / horas : 0, totalAtendimentos: 0 };
+        }
+        if (r.clinic === 'online') {
+          const def = (Number(r.onlineQtd) || 0) * (Number(settings.onlineConsulta) || 180);
+          const baseBruto = r.valorBruto !== undefined && r.valorBruto !== null && r.valorBruto !== '' ? Number(r.valorBruto) : def;
+          const brutoTotal = baseBruto * mult;
+          const liquidoTotal = brutoTotal * (1 - (Number(settings.onlineImpostoPct) || 0) / 100);
+          return { ...r, baseBruto, bonusPct, prodBruta: brutoTotal, brutoTotal, liquidoTotal, rHoraLiquido: horas > 0 ? liquidoTotal / horas : 0, totalAtendimentos: Number(r.onlineQtd) || 0 };
+        }
+        const compMeta = getCompanyMeta(r.clinic, r);
+        const baseBruto = Number(r.valorBruto) || 0;
+        const brutoTotal = baseBruto * mult;
+        const taxPct = r.clinicTaxPct !== undefined && r.clinicTaxPct !== '' ? Number(r.clinicTaxPct) : Number(compMeta.taxPct) || 0;
+        const liquidoTotal = brutoTotal * (1 - taxPct / 100);
+        return { ...r, baseBruto, bonusPct, prodBruta: brutoTotal, brutoTotal, liquidoTotal, rHoraLiquido: horas > 0 ? liquidoTotal / horas : 0, totalAtendimentos: Number(r.customQtd) || 0 };
+      }), [monthRecords, settings, companies]);
+
+      const metrics = useMemo(() => {
+        const init = () => ({ dias: 0, horas: 0, prodBruta: 0, fixoMensal: 0, bruto: 0, liquido: 0, rHoraLiquido: 0, partQtd: 0, uniQtd: 0, retQtd: 0, totalAtendimentos: 0 });
+        const irImar = init(), hpSaude = init(), online = init(), customMap = {};
+        companies.filter((c) => c.type === 'custom' && !c.hidden).forEach((c) => { customMap[c.id] = { ...init(), meta: c }; });
+        enrichedMonthRecords.forEach((r) => {
+          if (r.clinic === 'irImar') { irImar.dias++; irImar.horas += Number(r.hours) || 0; irImar.prodBruta += r.prodBruta; irImar.partQtd += Number(r.particulares) || 0; irImar.uniQtd += Number(r.unimed) || 0; irImar.retQtd += Number(r.retornos) || 0; irImar.totalAtendimentos += r.totalAtendimentos; }
+          else if (r.clinic === 'hpSaude') { hpSaude.dias++; hpSaude.horas += Number(r.hours) || 0; hpSaude.bruto += r.brutoTotal; hpSaude.liquido += r.liquidoTotal; }
+          else if (r.clinic === 'online') { online.dias++; online.horas += Number(r.hours) || 0; online.bruto += r.brutoTotal; online.liquido += r.liquidoTotal; online.totalAtendimentos += Number(r.onlineQtd) || 0; }
+          else {
+            if (!customMap[r.clinic]) customMap[r.clinic] = { ...init(), meta: getCompanyMeta(r.clinic, r) };
+            const b = customMap[r.clinic]; b.dias++; b.horas += Number(r.hours) || 0; b.bruto += r.brutoTotal; b.liquido += r.liquidoTotal; b.totalAtendimentos += Number(r.customQtd) || 0;
+          }
+        });
+        const irTax = 1 - (Number(settings.irImarImpostoPct) || 0) / 100;
+        irImar.fixoMensal = irImar.dias > 0 ? Number(settings.irImarFixoMensal) || 0 : 0;
+        irImar.bruto = irImar.prodBruta + irImar.fixoMensal;
+        irImar.liquido = irImar.bruto * irTax;
+        irImar.rHoraLiquido = irImar.horas > 0 ? irImar.liquido / irImar.horas : 0;
+        hpSaude.rHoraLiquido = hpSaude.horas > 0 ? hpSaude.liquido / hpSaude.horas : 0;
+        online.rHoraLiquido = online.horas > 0 ? online.liquido / online.horas : 0;
+        const customList = Object.values(customMap).map((b) => ({ ...b, rHoraLiquido: b.horas > 0 ? b.liquido / b.horas : 0 }));
+        const totalBruto = irImar.bruto + hpSaude.bruto + online.bruto + customList.reduce((a, c) => a + c.bruto, 0);
+        const totalLiquido = irImar.liquido + hpSaude.liquido + online.liquido + customList.reduce((a, c) => a + c.liquido, 0);
+        const totalHoras = irImar.horas + hpSaude.horas + online.horas + customList.reduce((a, c) => a + c.horas, 0);
+        const ranking = [
+          { name: 'IriMar Saúde', rHora: irImar.rHoraLiquido },
+          { name: 'HP Saúde', rHora: hpSaude.rHoraLiquido },
+          { name: 'Online / Pix', rHora: online.rHoraLiquido },
+          ...customList.map((c) => ({ name: c.meta.name, rHora: c.rHoraLiquido }))
+        ].filter((x) => x.rHora > 0).sort((a, b) => b.rHora - a.rHora);
+        return { irImar, hpSaude, online, customList, totalBruto, totalLiquido, totalHoras, totalTurnos: enrichedMonthRecords.length, mediaHoraGeral: totalHoras > 0 ? totalLiquido / totalHoras : 0, melhorVinculo: ranking[0] || null };
+      }, [enrichedMonthRecords, settings, companies]);
+
+      const resetForm = () => {
+        setEditingId(null);
+        const today = getTodayStr();
+        setFormDate(today);
+        setFormHours(formClinic === 'irImar' ? getDefaultHoursForIrImar(today) : 12);
+        setFormParticulares(0); setFormUnimed(0); setFormRetornos(0); setFormProcedimentos({});
+        setFormHpCustomVal(''); setFormOnlineQtd(1); setFormOnlineCustomTotal('');
+        setFormCustomQtd(1); setFormCustomValue(''); setFormNotes('');
+        setFormSpecialBonusPct(0); setFormSpecialLabel('');
+        setOcrItems([]); setOcrPreviewUrl(null); setOcrRawText(''); setShowOcrDebug(false);
+      };
+
+      const combineRecords = (base, incoming) => {
+        const mergedNotes = [base.notes, incoming.notes].map((n) => String(n || '').trim()).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' • ');
+        const mergedBonusPct = Math.max(Number(base.specialBonusPct) || 0, Number(incoming.specialBonusPct) || 0);
+        const mergedSpecialLabel = mergedBonusPct > 0 ? base.specialLabel || incoming.specialLabel || 'Dia Especial' : '';
+        if (base.clinic === 'irImar') {
+          const mergedProcs = { ...(base.procedimentos || {}) };
+          Object.entries(incoming.procedimentos || {}).forEach(([pid, q]) => { mergedProcs[pid] = (Number(mergedProcs[pid]) || 0) + (Number(q) || 0); });
+          return { ...base, hours: Math.max(Number(base.hours) || 0, Number(incoming.hours) || 0), particulares: (Number(base.particulares) || 0) + (Number(incoming.particulares) || 0), unimed: (Number(base.unimed) || 0) + (Number(incoming.unimed) || 0), retornos: (Number(base.retornos) || 0) + (Number(incoming.retornos) || 0), procedimentos: mergedProcs, specialBonusPct: mergedBonusPct, specialLabel: mergedSpecialLabel, notes: mergedNotes };
+        }
+        if (base.clinic === 'online') {
+          const qB = Number(base.onlineQtd) || 0, qI = Number(incoming.onlineQtd) || 0;
+          const vB = base.valorBruto !== undefined && base.valorBruto !== '' ? Number(base.valorBruto) : qB * (Number(settings.onlineConsulta) || 180);
+          const vI = incoming.valorBruto !== undefined && incoming.valorBruto !== '' ? Number(incoming.valorBruto) : qI * (Number(settings.onlineConsulta) || 180);
+          return { ...base, hours: (Number(base.hours) || 0) + (Number(incoming.hours) || 0), onlineQtd: qB + qI, valorBruto: vB + vI, specialBonusPct: mergedBonusPct, specialLabel: mergedSpecialLabel, notes: mergedNotes };
+        }
+        return { ...base, hours: (Number(base.hours) || 0) + (Number(incoming.hours) || 0), customQtd: (Number(base.customQtd) || 0) + (Number(incoming.customQtd) || 0), valorBruto: (Number(base.valorBruto) || 0) + (Number(incoming.valorBruto) || 0), specialBonusPct: mergedBonusPct, specialLabel: mergedSpecialLabel, notes: mergedNotes };
+      };
+
+      const existingSameDayRecord = useMemo(() => (editingId || !formDate ? null : records.find((r) => r.date === formDate && r.clinic === formClinic) || null), [records, editingId, formDate, formClinic]);
+
+      const handleSubmitRecord = (e) => {
+        e.preventDefault();
+        const bonusPct = Math.max(0, Number(formSpecialBonusPct) || 0);
+        let payload = { id: editingId || `rec-${Date.now()}`, clinic: formClinic, date: formDate, hours: Number(formHours) || 0, specialBonusPct: bonusPct, specialLabel: bonusPct > 0 ? formSpecialLabel.trim() || 'Dia Especial' : '', notes: formNotes.trim() };
+        if (formClinic === 'irImar') payload = { ...payload, particulares: Number(formParticulares) || 0, unimed: Number(formUnimed) || 0, retornos: Number(formRetornos) || 0, procedimentos: { ...formProcedimentos } };
+        else if (formClinic === 'hpSaude') {
+          const def = formHpType === '8h' ? Number(settings.hpPlantao8h) || 900 : formHpType === '4h' ? Number(settings.hpPlantao4h) || 450 : Number(settings.hpPlantao12h) || 1100;
+          payload = { ...payload, unit: formHpUnit, hpType: formHpType, valorBruto: formHpCustomVal !== '' ? Number(formHpCustomVal) : def };
+        } else if (formClinic === 'online') {
+          const qtd = Number(formOnlineQtd) || 0;
+          payload = { ...payload, onlineQtd: qtd, valorBruto: formOnlineCustomTotal !== '' ? Number(formOnlineCustomTotal) : qtd * (Number(settings.onlineConsulta) || 180) };
+        } else {
+          const comp = getCompanyMeta(formClinic);
+          const isConsulta = comp.model === 'consulta';
+          const qtd = isConsulta ? Number(formCustomQtd) || 0 : 1;
+          payload = { ...payload, clinicName: comp.name, clinicColor: comp.color, clinicRegime: comp.regime, clinicModel: comp.model, clinicTaxPct: comp.taxPct, customQtd: qtd, valorBruto: formCustomValue !== '' ? Number(formCustomValue) : qtd * (Number(comp.defaultValue) || 0) };
+        }
+        if (editingId) { setRecords((prev) => prev.map((r) => (r.id === editingId ? payload : r))); showToast('Lançamento atualizado!', 'success'); }
+        else if (existingSameDayRecord && mergeSameDayMode === 'merge') { setRecords((prev) => prev.map((r) => (r.id === existingSameDayRecord.id ? combineRecords(r, payload) : r))); showToast(`Somado ao lançamento de ${formatDateBR(formDate)}!`, 'success'); }
+        else { setRecords((prev) => [payload, ...prev]); showToast('Dia registrado com sucesso!', 'success'); }
+        if (formDate && formDate.slice(0, 7) !== selectedMonth) setSelectedMonth(formDate.slice(0, 7));
+        resetForm();
+      };
+
+      const handleEditRecord = (rec) => {
+        setEditingId(rec.id); setFormClinic(rec.clinic); setFormDate(rec.date); setFormHours(rec.hours); setFormNotes(rec.notes || '');
+        setFormSpecialBonusPct(Number(rec.specialBonusPct) || 0); setFormSpecialLabel(rec.specialLabel || '');
+        if (rec.clinic === 'irImar') { setFormParticulares(Number(rec.particulares) || 0); setFormUnimed(Number(rec.unimed) || 0); setFormRetornos(Number(rec.retornos) || 0); setFormProcedimentos(rec.procedimentos || {}); }
+        else if (rec.clinic === 'hpSaude') { setFormHpUnit(rec.unit || 'Praia de Leste'); setFormHpType(rec.hpType || '12h'); setFormHpCustomVal(rec.valorBruto !== undefined ? String(rec.valorBruto) : ''); }
+        else if (rec.clinic === 'online') { setFormOnlineQtd(Number(rec.onlineQtd) || 0); setFormOnlineCustomTotal(rec.valorBruto !== undefined ? String(rec.valorBruto) : ''); }
+        else { setFormCustomQtd(Number(rec.customQtd) || 1); setFormCustomValue(rec.valorBruto !== undefined ? String(rec.valorBruto) : ''); }
+        setActiveTab('lancar');
+      };
+
+      const handleDeleteRecord = (id) => { setRecords((prev) => prev.filter((r) => r.id !== id)); showToast('Registro excluído.', 'info'); };
+
+      const handleExportCSV = () => {
+        const headers = ['Data', 'Empresa', 'Horas', 'Bruto_Dia', 'Liquido_Dia', 'R_Hora_Liq', 'Obs'];
+        const rows = enrichedMonthRecords.map((r) => [r.date, r.clinic === 'irImar' ? 'IriMar Saude' : r.clinic === 'hpSaude' ? `HP Saude (${r.unit || 'Praia de Leste'})` : r.clinic === 'online' ? 'Online / Pix PJ' : getCompanyMeta(r.clinic, r).name, r.hours, r.brutoTotal.toFixed(2), r.liquidoTotal.toFixed(2), r.rHoraLiquido.toFixed(2), `"${String(r.notes || '').replace(/"/g, '""')}"`]);
+        const link = document.createElement('a');
+        link.href = encodeURI('data:text/csv;charset=utf-8,' + [headers.join(';'), ...rows.map((x) => x.join(';'))].join('\n'));
+        link.download = `plantaometrics_${selectedMonth}.csv`;
+        link.click();
+        showToast(`CSV de ${formatMonthBR(selectedMonth)} exportado!`, 'success');
+      };
+
+      const handleDownloadBackupJSON = () => {
+        const blob = new Blob([JSON.stringify({ app: 'PlantãoMetrics', version: 1, exportedAt: new Date().toISOString(), records, settings, hpPerformance, payments, companies }, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a'); link.href = url; link.download = `backup_plantaometrics_${getTodayStr()}.json`; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup .json baixado!', 'success');
+      };
+
+      const handleRestoreBackupJSON = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const p = JSON.parse(String(ev.target?.result || '{}'));
+            if (Array.isArray(p.records)) setRecords(p.records);
+            if (p.settings) setSettings({ ...DEFAULT_SETTINGS, ...p.settings });
+            if (Array.isArray(p.hpPerformance)) setHpPerformance(p.hpPerformance);
+            if (Array.isArray(p.payments)) setPayments(p.payments);
+            if (Array.isArray(p.companies) && p.companies.length > 0) setCompanies(p.companies);
+            showToast('Backup restaurado com sucesso!', 'success');
+          } catch { showToast('Arquivo de backup inválido.', 'error'); }
+        };
+        reader.readAsText(file);
+      };
+
+      const formEstimate = useMemo(() => {
+        const bonusPct = Math.max(0, Number(formSpecialBonusPct) || 0);
+        const mult = 1 + bonusPct / 100;
+        let baseBruto = 0, tax = 0;
+        if (formClinic === 'irImar') {
+          let procVal = 0;
+          Object.entries(formProcedimentos || {}).forEach(([id, q]) => { const p = (settings.irImarProcedimentos || []).find((x) => x.id === id); procVal += (Number(q) || 0) * (Number(p?.value) || 0); });
+          baseBruto = (Number(formParticulares) || 0) * (Number(settings.irImarParticular) || 0) + (Number(formUnimed) || 0) * (Number(settings.irImarUnimed) || 0) + procVal;
+          tax = Number(settings.irImarImpostoPct) || 0;
+        } else if (formClinic === 'hpSaude') {
+          const def = formHpType === '8h' ? Number(settings.hpPlantao8h) || 900 : formHpType === '4h' ? Number(settings.hpPlantao4h) || 450 : Number(settings.hpPlantao12h) || 1100;
+          baseBruto = formHpCustomVal !== '' ? Number(formHpCustomVal) : def;
+          tax = Number(settings.hpImpostoPct) || 0;
+        } else if (formClinic === 'online') {
+          baseBruto = formOnlineCustomTotal !== '' ? Number(formOnlineCustomTotal) : (Number(formOnlineQtd) || 0) * (Number(settings.onlineConsulta) || 180);
+          tax = Number(settings.onlineImpostoPct) || 0;
+        } else {
+          const comp = getCompanyMeta(formClinic);
+          baseBruto = formCustomValue !== '' ? Number(formCustomValue) : (comp.model === 'consulta' ? Number(formCustomQtd) || 0 : 1) * (Number(comp.defaultValue) || 0);
+          tax = Number(comp.taxPct) || 0;
+        }
+        const bruto = baseBruto * mult;
+        const liq = bruto * (1 - tax / 100);
+        return { baseBruto, bonusPct, bruto, liq, rHora: Number(formHours) > 0 ? liq / Number(formHours) : 0 };
+      }, [formClinic, formParticulares, formUnimed, formProcedimentos, formHours, formHpType, formHpCustomVal, formOnlineQtd, formOnlineCustomTotal, formCustomQtd, formCustomValue, formSpecialBonusPct, settings, companies]);
+
+      const dashboardChartData = useMemo(() => {
+        const list = [];
+        const vis = (id, b) => !companies.find((x) => x.id === id)?.hidden || b.dias > 0;
+        if (vis('irImar', metrics.irImar)) list.push({ name: 'IriMar Saúde', Bruto: Number(metrics.irImar.bruto.toFixed(2)), Líquido: Number(metrics.irImar.liquido.toFixed(2)), rHora: Number(metrics.irImar.rHoraLiquido.toFixed(2)) });
+        if (vis('hpSaude', metrics.hpSaude)) list.push({ name: 'HP Saúde', Bruto: Number(metrics.hpSaude.bruto.toFixed(2)), Líquido: Number(metrics.hpSaude.liquido.toFixed(2)), rHora: Number(metrics.hpSaude.rHoraLiquido.toFixed(2)) });
+        if (vis('online', metrics.online)) list.push({ name: 'Online / Pix PJ', Bruto: Number(metrics.online.bruto.toFixed(2)), Líquido: Number(metrics.online.liquido.toFixed(2)), rHora: Number(metrics.online.rHoraLiquido.toFixed(2)) });
+        metrics.customList.forEach((c) => { if (!c.meta.hidden || c.dias > 0) list.push({ name: c.meta.name, Bruto: Number(c.bruto.toFixed(2)), Líquido: Number(c.liquido.toFixed(2)), rHora: Number(c.rHoraLiquido.toFixed(2)) }); });
+        return list;
+      }, [metrics, companies]);
+
+      const annualDashboardData = useMemo(() => {
+        const yearRecords = records.filter((r) => String(r.date || '').startsWith(selectedYear));
+        const init = () => ({ dias: 0, horas: 0, prodBruta: 0, fixoMensal: 0, bruto: 0, liquido: 0, rHoraLiquido: 0, partQtd: 0, uniQtd: 0, retQtd: 0, totalAtendimentos: 0 });
+        const irImar = init(), hpSaude = init(), online = init(), customMap = {};
+        companies.filter((c) => c.type === 'custom' && !c.hidden).forEach((c) => { customMap[c.id] = { ...init(), meta: c }; });
+        const monthLabels = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        const monthlyBuckets = monthLabels.map((label, idx) => ({ monthKey: `${selectedYear}-${String(idx + 1).padStart(2, '0')}`, label, Bruto: 0, Líquido: 0, Horas: 0, turnos: 0, hasIrImar: false }));
+        const irMonths = new Set(), actMonths = new Set();
+        const irTax = 1 - (Number(settings.irImarImpostoPct) || 0) / 100;
+        const hpTax = 1 - (Number(settings.hpImpostoPct) || 0) / 100;
+        const onTax = 1 - (Number(settings.onlineImpostoPct) || 0) / 100;
+        yearRecords.forEach((r) => {
+          const mKey = String(r.date || '').slice(0, 7), mIdx = Number(String(r.date || '').slice(5, 7)) - 1;
+          const mult = 1 + (Number(r.specialBonusPct) || 0) / 100, horas = Number(r.hours) || 0;
+          if (mKey.length === 7) actMonths.add(mKey);
+          let rb = 0, rl = 0;
+          if (r.clinic === 'irImar') {
+            let pv = 0; if (r.procedimentos) Object.entries(r.procedimentos).forEach(([pid, q]) => { const p = (settings.irImarProcedimentos || []).find((x) => x.id === pid); pv += (Number(q) || 0) * (Number(p?.value) || 0); });
+            rb = ((Number(r.particulares) || 0) * (Number(settings.irImarParticular) || 0) + (Number(r.unimed) || 0) * (Number(settings.irImarUnimed) || 0) + pv) * mult;
+            rl = rb * irTax; irImar.dias++; irImar.horas += horas; irImar.prodBruta += rb; irImar.partQtd += Number(r.particulares) || 0; irImar.uniQtd += Number(r.unimed) || 0; irImar.retQtd += Number(r.retornos) || 0;
+            if (mKey.length === 7) irMonths.add(mKey); if (mIdx >= 0 && mIdx < 12) monthlyBuckets[mIdx].hasIrImar = true;
+          } else if (r.clinic === 'hpSaude') {
+            const def = r.hpType === '8h' ? Number(settings.hpPlantao8h) || 900 : r.hpType === '4h' ? Number(settings.hpPlantao4h) || 450 : Number(settings.hpPlantao12h) || 1100;
+            rb = (r.valorBruto !== undefined && r.valorBruto !== '' ? Number(r.valorBruto) : def) * mult; rl = rb * hpTax;
+            hpSaude.dias++; hpSaude.horas += horas; hpSaude.bruto += rb; hpSaude.liquido += rl;
+          } else if (r.clinic === 'online') {
+            rb = (r.valorBruto !== undefined && r.valorBruto !== '' ? Number(r.valorBruto) : (Number(r.onlineQtd) || 0) * (Number(settings.onlineConsulta) || 180)) * mult; rl = rb * onTax;
+            online.dias++; online.horas += horas; online.bruto += rb; online.liquido += rl; online.totalAtendimentos += Number(r.onlineQtd) || 0;
+          } else {
+            const cm = getCompanyMeta(r.clinic, r);
+            rb = (Number(r.valorBruto) || 0) * mult; rl = rb * (1 - (Number(r.clinicTaxPct ?? cm.taxPct) || 0) / 100);
+            if (!customMap[r.clinic]) customMap[r.clinic] = { ...init(), meta: cm };
+            const b = customMap[r.clinic]; b.dias++; b.horas += horas; b.bruto += rb; b.liquido += rl;
+          }
+          if (mIdx >= 0 && mIdx < 12) { monthlyBuckets[mIdx].Bruto += rb; monthlyBuckets[mIdx].Líquido += rl; monthlyBuckets[mIdx].Horas += horas; monthlyBuckets[mIdx].turnos++; }
+        });
+        const fixoUnit = Number(settings.irImarFixoMensal) || 0;
+        irImar.fixoMensal = irMonths.size * fixoUnit; irImar.bruto = irImar.prodBruta + irImar.fixoMensal; irImar.liquido = irImar.bruto * irTax;
+        monthlyBuckets.forEach((b) => { if (b.hasIrImar) { b.Bruto += fixoUnit; b.Líquido += fixoUnit * irTax; } b.Bruto = Number(b.Bruto.toFixed(2)); b.Líquido = Number(b.Líquido.toFixed(2)); });
+        irImar.rHoraLiquido = irImar.horas > 0 ? irImar.liquido / irImar.horas : 0; hpSaude.rHoraLiquido = hpSaude.horas > 0 ? hpSaude.liquido / hpSaude.horas : 0; online.rHoraLiquido = online.horas > 0 ? online.liquido / online.horas : 0;
+        const customList = Object.values(customMap).map((b) => ({ ...b, rHoraLiquido: b.horas > 0 ? b.liquido / b.horas : 0 }));
+        const totalBruto = irImar.bruto + hpSaude.bruto + online.bruto + customList.reduce((a, c) => a + c.bruto, 0);
+        const totalLiquido = irImar.liquido + hpSaude.liquido + online.liquido + customList.reduce((a, c) => a + c.liquido, 0);
+        const totalHoras = irImar.horas + hpSaude.horas + online.horas + customList.reduce((a, c) => a + c.horas, 0);
+        const ranking = [{ name: 'IriMar Saúde', rHora: irImar.rHoraLiquido }, { name: 'HP Saúde', rHora: hpSaude.rHoraLiquido }, { name: 'Online / Pix', rHora: online.rHoraLiquido }, ...customList.map((c) => ({ name: c.meta.name, rHora: c.rHoraLiquido }))].filter((x) => x.rHora > 0).sort((a, b) => b.rHora - a.rHora);
+        const chartData = [
+          { name: 'IriMar Saúde', Bruto: Number(irImar.bruto.toFixed(2)), Líquido: Number(irImar.liquido.toFixed(2)), rHora: Number(irImar.rHoraLiquido.toFixed(2)) },
+          { name: 'HP Saúde', Bruto: Number(hpSaude.bruto.toFixed(2)), Líquido: Number(hpSaude.liquido.toFixed(2)), rHora: Number(hpSaude.rHoraLiquido.toFixed(2)) },
+          { name: 'Online / Pix PJ', Bruto: Number(online.bruto.toFixed(2)), Líquido: Number(online.liquido.toFixed(2)), rHora: Number(online.rHoraLiquido.toFixed(2)) }
+        ];
+        return { metrics: { irImar, hpSaude, online, customList, totalBruto, totalLiquido, totalHoras, totalTurnos: yearRecords.length, monthsWithData: actMonths.size, mediaHoraGeral: totalHoras > 0 ? totalLiquido / totalHoras : 0, melhorVinculo: ranking[0] || null }, chartData, monthlySeries: monthlyBuckets };
+      }, [records, selectedYear, settings, companies]);
+
+      const activeDashboardMetrics = dashboardPeriod === 'year' ? annualDashboardData.metrics : metrics;
+      const activeDashboardChartData = dashboardPeriod === 'year' ? annualDashboardData.chartData : dashboardChartData;
+
+      const handleAddProcedure = () => {
+        if (!newProcName.trim()) return;
+        setSettings((prev) => ({ ...prev, irImarProcedimentos: [...(prev.irImarProcedimentos || []), { id: `proc-${Date.now()}`, name: newProcName.trim(), value: Number(newProcVal) || 0 }] }));
+        setNewProcName(''); setNewProcVal(''); showToast('Procedimento adicionado!');
+      };
+      const handleUpdateProcedureVal = (pid, val) => setSettings((prev) => ({ ...prev, irImarProcedimentos: (prev.irImarProcedimentos || []).map((p) => (p.id === pid ? { ...p, value: Number(val) || 0 } : p)) }));
+      const handleRemoveProcedure = (pid) => setSettings((prev) => ({ ...prev, irImarProcedimentos: (prev.irImarProcedimentos || []).filter((p) => p.id !== pid) }));
+
+      const handleAddCompany = () => {
+        if (!newCompName.trim()) { showToast('Informe o nome da empresa.', 'error'); return; }
+        setCompanies((prev) => [...prev, { id: `custom-${Date.now()}`, name: newCompName.trim(), type: 'custom', color: newCompColor, regime: newCompRegime, model: newCompModel, defaultValue: Number(newCompValue) || 0, defaultHours: Number(newCompHours) || 12, taxPct: Number(newCompTax) || 0, prazoDias: Number(newCompDelay) || 30, hidden: false }]);
+        setNewCompName(''); showToast('Empresa adicionada!');
+      };
+      const handleToggleHideCompany = (cid) => { setCompanies((prev) => prev.map((c) => (c.id === cid ? { ...c, hidden: !c.hidden } : c))); showToast('Visibilidade atualizada.', 'info'); };
+      const handleDeleteCompany = (cid) => { setCompanies((prev) => prev.filter((c) => c.id !== cid)); if (formClinic === cid) setFormClinic('irImar'); showToast('Empresa removida (histórico mantido).', 'info'); };
+
+      const handleClearHistory = () => {
+        if (clearScope === 'history') setRecords([]);
+        else if (clearScope === 'history_payments') { setRecords([]); setPayments([]); }
+        else { setRecords([]); setPayments([]); setHpPerformance([]); setCompanies(DEFAULT_COMPANIES); setSettings(DEFAULT_SETTINGS); setFormClinic('irImar'); }
+        showToast('Dados limpos com sucesso.', 'info');
+        setShowClearModal(false);
+      };
+
+      const paymentSourceOptions = useMemo(() => [
+        { label: 'IriMar Saúde', defaultRegime: 'PJ / NF', defaultDelay: 30 },
+        { label: 'HP Saúde — Praia de Leste', defaultRegime: 'Sócia / SCP', defaultDelay: 60 },
+        { label: 'HP Saúde — Paranaguá', defaultRegime: 'Sócia / SCP', defaultDelay: 60 },
+        { label: 'Online / Pix PJ', defaultRegime: 'NF PJ', defaultDelay: 0 },
+        ...companies.filter((c) => c.type === 'custom').map((c) => ({ label: c.name, defaultRegime: c.regime || 'PJ / NF', defaultDelay: Number(c.prazoDias) || 30 }))
+      ], [companies]);
+
+      const resetPaymentForm = () => {
+        setEditingPaymentId(null); const cm = selectedMonth || getTodayStr().slice(0, 7);
+        setPayCompetence(cm); setPaySource('IriMar Saúde'); setPayRegime('PJ / NF'); setPayExpected(''); setPayReceived('0'); setPayDelayDays(30); setPayDueDate(calcDueDateFromCompetence(cm, 30)); setPayPaidDate(''); setPayNotes('');
+      };
+
+      const handleSavePayment = (e) => {
+        e.preventDefault();
+        const exp = Number(payExpected) || 0, rec = Number(payReceived) || 0;
+        if (exp <= 0 && rec <= 0) { showToast('Informe o valor previsto ou recebido.', 'error'); return; }
+        const payload = { id: editingPaymentId || `pay-${Date.now()}`, competence: payCompetence, source: paySource, regime: payRegime, expected: exp, received: rec, delayDays: Number(payDelayDays) || 0, dueDate: payDueDate, paidDate: rec > 0 ? payPaidDate || getTodayStr() : '', notes: payNotes.trim() };
+        if (editingPaymentId) setPayments((prev) => prev.map((p) => (p.id === editingPaymentId ? payload : p)));
+        else setPayments((prev) => [payload, ...prev]);
+        showToast('Recebimento salvo!'); resetPaymentForm();
+      };
+
+      const handleEditPayment = (p) => { setEditingPaymentId(p.id); setPayCompetence(p.competence || selectedMonth); setPaySource(p.source || 'IriMar Saúde'); setPayRegime(p.regime || 'PJ / NF'); setPayExpected(String(p.expected ?? '')); setPayReceived(String(p.received ?? '0')); setPayDelayDays(Number(p.delayDays) || 30); setPayDueDate(p.dueDate || ''); setPayPaidDate(p.paidDate || ''); setPayNotes(p.notes || ''); };
+      const handleMarkPaymentFull = (id) => { setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, received: Number(p.expected) || p.received, paidDate: getTodayStr() } : p))); showToast('Marcado como quitado!'); };
+      const handleDeletePayment = (id) => { setPayments((prev) => prev.filter((p) => p.id !== id)); showToast('Pagamento removido.', 'info'); };
+
+      const handleGenerateReceivablesFromMonth = () => {
+        const month = selectedMonth, toAdd = [], existsKey = new Set(payments.map((p) => `${p.competence}|${p.source}`));
+        if (metrics.irImar.bruto > 0 && !existsKey.has(`${month}|IriMar Saúde`)) toAdd.push({ id: `pay-gen-${month}-ir`, competence: month, source: 'IriMar Saúde', regime: 'PJ / NF', expected: Number(metrics.irImar.bruto.toFixed(2)), received: 0, delayDays: 30, dueDate: calcDueDateFromCompetence(month, 30), paidDate: '', notes: `${metrics.irImar.dias} dia(s) + fixo` });
+        ['Praia de Leste', 'Paranaguá'].forEach((u) => {
+          const sl = `HP Saúde — ${u}`; if (existsKey.has(`${month}|${sl}`)) return;
+          const tot = enrichedMonthRecords.filter((r) => r.clinic === 'hpSaude' && (r.unit || 'Praia de Leste') === u).reduce((s, r) => s + r.brutoTotal, 0);
+          if (tot > 0) toAdd.push({ id: `pay-gen-${month}-hp-${u}`, competence: month, source: sl, regime: 'Sócia / SCP', expected: Number(tot.toFixed(2)), received: 0, delayDays: 60, dueDate: calcDueDateFromCompetence(month, 60), paidDate: '', notes: `Plantões ${u}` });
+        });
+        if (metrics.online.bruto > 0 && !existsKey.has(`${month}|Online / Pix PJ`)) toAdd.push({ id: `pay-gen-${month}-on`, competence: month, source: 'Online / Pix PJ', regime: 'NF PJ', expected: Number(metrics.online.bruto.toFixed(2)), received: Number(metrics.online.bruto.toFixed(2)), delayDays: 0, dueDate: calcDueDateFromCompetence(month, 0), paidDate: getTodayStr(), notes: 'Pix direto' });
+        if (toAdd.length === 0) { showToast(`Nenhum novo recebível em ${formatMonthBR(month)}.`, 'info'); return; }
+        setPayments((prev) => [...toAdd, ...prev]); showToast(`${toAdd.length} recebível(is) importado(s)!`);
+      };
+
+      const enrichedPayments = useMemo(() => {
+        const today = getTodayStr();
+        return payments.map((p) => {
+          const expected = Number(p.expected) || 0, received = Number(p.received) || 0, pending = Math.max(0, expected - received);
+          const isPaid = expected > 0 && received >= expected - 0.01, isOverdue = !isPaid && p.dueDate && p.dueDate < today;
+          let daysLate = 0;
+          if (isOverdue && p.dueDate) daysLate = Math.max(0, Math.round((new Date(`${today}T00:00:00`) - new Date(`${p.dueDate}T00:00:00`)) / 86400000));
+          return { ...p, expected, received, pending, isPaid, isOverdue, daysLate, status: isPaid ? 'pago' : isOverdue ? 'atrasado' : received > 0 ? 'parcial' : 'no_prazo' };
+        }).sort((a, b) => String(b.competence || '').localeCompare(String(a.competence || '')));
+      }, [payments]);
+
+      const filteredPayments = useMemo(() => enrichedPayments.filter((p) => (payMonthFilter === 'todos' || p.competence === payMonthFilter) && (payStatusFilter === 'todos' ? true : payStatusFilter === 'pendentes' ? !p.isPaid : payStatusFilter === 'atrasados' ? p.isOverdue : p.isPaid)), [enrichedPayments, payMonthFilter, payStatusFilter]);
+      const paymentSummary = useMemo(() => filteredPayments.reduce((a, p) => ({ expected: a.expected + p.expected, received: a.received + p.received, pending: a.pending + p.pending, overdue: a.overdue + (p.isOverdue ? p.pending : 0) }), { expected: 0, received: 0, pending: 0, overdue: 0 }), [filteredPayments]);
+
+      const irImarSim = useMemo(() => {
+        const maxSlots = Math.floor((simShiftHours * 60) / simSlotMin);
+        const occupiedSlots = Math.round(maxSlots * (simOccupancyPct / 100));
+        const returnSlots = Math.round(occupiedSlots * (simReturnPct / 100));
+        const paidSlots = Math.max(0, occupiedSlots - returnSlots);
+        const partSlots = Math.round(paidSlots * (simParticularPct / 100));
+        const uniSlots = Math.max(0, paidSlots - partSlots);
+        const prodBruta = partSlots * (Number(settings.irImarParticular) || 126) + uniSlots * (Number(settings.irImarUnimed) || 75);
+        const totalBruto = prodBruta + ((Number(settings.irImarFixoMensal) || 1000) / 112) * simShiftHours;
+        const totalLiquido = totalBruto * (1 - (Number(settings.irImarImpostoPct) || 6) / 100);
+        return { maxSlots, occupiedSlots, returnSlots, partSlots, uniSlots, prodBruta, totalLiquido, rHoraLiquido: simShiftHours > 0 ? totalLiquido / simShiftHours : 0, hpRef12h: (Number(settings.hpPlantao12h) || 1100) / 12, hpRef8h: (Number(settings.hpPlantao8h) || 900) / 8 };
+      }, [simSlotMin, simOccupancyPct, simParticularPct, simReturnPct, simShiftHours, settings]);
+
+      const irImarNegotiation = useMemo(() => {
+        const taxFactor = 1 - (Number(settings.irImarImpostoPct) || 6) / 100;
+        const reqGross = negTargetIsNet && taxFactor > 0 ? (Number(negTargetMonthly) || 0) / taxFactor : (Number(negTargetMonthly) || 0);
+        const totalHours = (Number(negDays8h) || 0) * 8 + (Number(negDays4h) || 0) * 4;
+        const maxMonthlySlots = (Number(negDays8h) || 0) * Math.floor(480 / simSlotMin) + (Number(negDays4h) || 0) * Math.floor(240 / simSlotMin);
+        const partShare = simParticularPct / 100, retShare = simReturnPct / 100, paidShare = Math.max(0.1, 1 - retShare);
+        const calc = (fixo, vp, vu, vr) => {
+          const gap = Math.max(0, reqGross - fixo);
+          const avg = paidShare * (partShare * vp + (1 - partShare) * vu) + retShare * vr;
+          const mixTotal = avg > 0 ? Math.ceil(gap / avg) : 0;
+          const occ = maxMonthlySlots > 0 ? (mixTotal / maxMonthlySlots) * 100 : 0;
+          const projNet = (fixo + Math.round(maxMonthlySlots * (simOccupancyPct / 100)) * avg) * taxFactor;
+          return { mixTotalSlotsMonth: mixTotal, occupancyNeededPct: occ, projectedNet: projNet };
+        };
+        return {
+          current: calc(Number(settings.irImarFixoMensal) || 1000, Number(settings.irImarParticular) || 126, Number(settings.irImarUnimed) || 75, 0),
+          proposed: calc(Number(negProposedFixo) || 0, Number(negProposedPart) || 0, Number(negProposedUni) || 0, Number(negProposedRet) || 0)
+        };
+      }, [settings, negTargetMonthly, negTargetIsNet, negDays8h, negDays4h, simSlotMin, simOccupancyPct, simParticularPct, simReturnPct, negProposedFixo, negProposedPart, negProposedUni, negProposedRet]);
+
+      const serviceComparison = useMemo(() => {
+        const build = (id, name, color, rHoraLiquido, patientsPerHour, prazoDias, sourceNote) => {
+          const score = Math.round(Math.min(100, (rHoraLiquido / 220) * 100) * 0.55 + Math.max(0, Math.min(100, 100 - Math.max(0, patientsPerHour - 1) * 32)) * 0.3 + Math.max(15, 100 - (prazoDias / 90) * 85) * 0.15);
+          return { id, name, color, rHoraLiquido: Number(rHoraLiquido.toFixed(2)), patientsPerHour: Number(patientsPerHour.toFixed(2)), prazoDias, sourceNote, score };
+        };
+        const items = [
+          build('irImar', 'IriMar Saúde', '#6B2137', metrics.irImar.horas > 0 ? metrics.irImar.rHoraLiquido : irImarSim.rHoraLiquido, metrics.irImar.horas > 0 ? metrics.irImar.totalAtendimentos / metrics.irImar.horas : irImarSim.occupiedSlots / simShiftHours, 30, 'IriMar'),
+          build('online', 'Online / Pix PJ', '#0369A1', (Number(settings.onlineConsulta) || 180) * (1 - (Number(settings.onlineImpostoPct) || 6) / 100) * (60 / compOnlineMinPerConsult), 60 / compOnlineMinPerConsult, 0, 'Online')
+        ];
+        return items.sort((a, b) => b.score - a.score);
+      }, [metrics, irImarSim, simShiftHours, settings, compOnlineMinPerConsult]);
+
+      const swapAnalysis = useMemo(() => {
+        const netOn = (Number(settings.onlineConsulta) || 180) * (1 - (Number(settings.onlineImpostoPct) || 6) / 100);
+        const hOn = compOnlineMinPerConsult / 60;
+        let label = '1 Plantão HP 12h', shiftNet = Number(settings.hpPlantao12h) || 1100, shiftHours = 12;
+        if (compSwapSource === 'hp8') { label = '1 Plantão HP 8h'; shiftNet = Number(settings.hpPlantao8h) || 900; shiftHours = 8; }
+        else if (compSwapSource === 'irImar8') { label = '1 Dia IriMar 8h'; shiftNet = metrics.irImar.dias > 0 ? metrics.irImar.liquido / metrics.irImar.dias : irImarSim.totalLiquido; shiftHours = 8; }
+        const consultsNeeded = netOn > 0 ? Math.ceil(shiftNet / netOn) : 0;
+        return { label, shiftNet, consultsNeeded, hoursSaved: Math.max(0, shiftHours - consultsNeeded * hOn) };
+      }, [compSwapSource, settings, compOnlineMinPerConsult, metrics, irImarSim]);
+
+      const filteredHistory = useMemo(() => (historyFilter === 'todos' ? enrichedMonthRecords : enrichedMonthRecords.filter((r) => r.clinic === historyFilter)), [enrichedMonthRecords, historyFilter]);
+      const duplicateDayGroups = useMemo(() => {
+        const g = new Map(); monthRecords.forEach((r) => { const k = `${r.date}|${r.clinic}`; if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+        return Array.from(g.values()).filter((l) => l.length > 1);
+      }, [monthRecords]);
+
+      const handleMergeDuplicateDays = () => {
+        const merged = new Map(), rem = new Set();
+        duplicateDayGroups.forEach((grp) => {
+          const s = [...grp].reverse(); let c = s[0];
+          for (let i = 1; i < s.length; i++) { c = combineRecords(c, s[i]); rem.add(s[i].id); }
+          merged.set(s[0].id, c);
+        });
+        setRecords((prev) => prev.filter((r) => !rem.has(r.id)).map((r) => (merged.has(r.id) ? merged.get(r.id) : r)));
+        showToast('Lançamentos do mesmo dia juntados!');
+      };
+
+      const navItems = [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'lancar', label: editingId ? 'Editando Dia' : 'Lançar Dia', icon: PlusCircle },
+        { id: 'historico', label: 'Histórico', icon: History },
+        { id: 'pagamentos', label: 'Pagamentos', icon: Wallet },
+        { id: 'rendimento', label: 'Rendimento', icon: Activity },
+        { id: 'config', label: 'Configurações', icon: Settings }
+      ];
+
+      return (
+        <div className="min-h-screen bg-[#F4F7F6] text-slate-800 pb-20">
+          {toast && (
+            <div className={`no-print fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium border ${toast.type === 'error' ? 'bg-rose-50 text-rose-800 border-rose-200' : toast.type === 'info' ? 'bg-sky-50 text-sky-900 border-sky-200' : 'bg-teal-700 text-white border-teal-800'}`}>
+              {toast.type === 'error' ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
+              <span>{toast.msg}</span>
+            </div>
+          )}
+
+          <header className="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-700 to-teal-500 flex items-center justify-center shadow-sm shrink-0">
+                  <Stethoscope className="w-5 h-5 text-white" strokeWidth={2.2} />
+                </div>
+                <div>
+                  <h1 className="text-lg sm:text-xl leading-none tracking-[0.04em] flex items-baseline">
+                    <span className="font-semibold text-slate-800">Plantão</span>
+                    <span className="font-light text-teal-600 ml-0.5">Metrics</span>
+                  </h1>
+                  <p className="text-[11px] font-medium text-slate-400 tracking-[0.06em] mt-1">Dra. Júlia Sirtoli • CRM-PR 65107</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2 bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2">
+                  <Calendar className="w-4 h-4 text-teal-700 shrink-0" />
+                  <input type="month" value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)} className="bg-transparent text-xs sm:text-sm font-medium text-slate-700 focus:outline-none cursor-pointer" />
+                </div>
+                <button onClick={() => setShowReportModal(true)} className="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3 py-2 rounded-xl cursor-pointer"><Printer className="w-4 h-4" /> Relatório</button>
+                <button onClick={handleExportCSV} className="inline-flex items-center gap-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-medium px-3 py-2 rounded-xl cursor-pointer"><Download className="w-4 h-4" /> CSV</button>
+                <input ref={backupInputRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleRestoreBackupJSON(e.target.files[0]); e.target.value = ''; }} />
+                <button onClick={handleDownloadBackupJSON} className="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-medium px-3 py-2 rounded-xl cursor-pointer"><Download className="w-4 h-4" /> Backup</button>
+                <button onClick={() => backupInputRef.current?.click()} className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium px-3 py-2 rounded-xl cursor-pointer"><Upload className="w-4 h-4 text-teal-700" /> Restaurar</button>
+                <button onClick={handleSaveToSheets} disabled={sheetsSyncing} className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-medium px-3 py-2 rounded-xl cursor-pointer">
+                  {sheetsSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Salvar no Sheets
+                </button>
+                <button onClick={handleLoadFromSheets} disabled={sheetsSyncing} className="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 text-emerald-800 border border-emerald-200 text-xs font-medium px-3 py-2 rounded-xl cursor-pointer">
+                  <RefreshCw className={`w-4 h-4 ${sheetsSyncing ? 'animate-spin' : ''}`} /> Carregar do Sheets
+                </button>
+              </div>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto">
+              <nav className="flex items-center gap-1 -mb-px">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap cursor-pointer ${isActive ? 'border-teal-600 text-teal-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+                      <Icon className="w-4 h-4" /><span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </header>
+
+          <main className="no-print max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+            {activeTab === 'dashboard' && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-teal-700" />
+                      {dashboardPeriod === 'year' ? `Consolidado Anual — ${selectedYear}` : `Resumo Mensal — ${formatMonthBR(selectedMonth)}`}
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {dashboardPeriod === 'year' && (
+                      <div className="inline-flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1">
+                        <button type="button" onClick={() => handleShiftYear(-1)} className="p-1.5 rounded-lg text-slate-500 hover:bg-white cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
+                        <span className="px-3 text-xs font-semibold">{selectedYear}</span>
+                        <button type="button" onClick={() => handleShiftYear(1)} className="p-1.5 rounded-lg text-slate-500 hover:bg-white cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
+                      </div>
+                    )}
+                    <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl text-xs font-medium">
+                      <button type="button" onClick={() => setDashboardPeriod('month')} className={`px-3 py-1.5 rounded-lg cursor-pointer ${dashboardPeriod === 'month' ? 'bg-white text-teal-700 font-semibold' : 'text-slate-500'}`}>Mensal</button>
+                      <button type="button" onClick={() => setDashboardPeriod('year')} className={`px-3 py-1.5 rounded-lg cursor-pointer ${dashboardPeriod === 'year' ? 'bg-teal-700 text-white font-semibold' : 'text-slate-500'}`}>Anual</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80"><span className="text-[11px] font-semibold uppercase text-slate-400">Faturamento Bruto</span><p className="text-2xl font-semibold mt-2">{formatCurrency(activeDashboardMetrics.totalBruto)}</p></div>
+                  <div className="bg-white rounded-2xl p-5 border border-teal-200/80"><span className="text-[11px] font-semibold uppercase text-teal-700">Estimativa Líquida</span><p className="text-2xl font-semibold text-teal-700 mt-2">{formatCurrency(activeDashboardMetrics.totalLiquido)}</p><p className="text-xs text-slate-400 mt-1">Média: {formatCurrency(activeDashboardMetrics.mediaHoraGeral)}/h</p></div>
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80"><span className="text-[11px] font-semibold uppercase text-slate-400">Total de Horas</span><p className="text-2xl font-semibold mt-2">{activeDashboardMetrics.totalHoras}h</p><p className="text-xs text-slate-400 mt-1">{activeDashboardMetrics.totalTurnos} turno(s)</p></div>
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80"><span className="text-[11px] font-semibold uppercase text-slate-400">Melhor Retorno / h</span><p className="text-lg font-semibold mt-2 truncate">{activeDashboardMetrics.melhorVinculo ? activeDashboardMetrics.melhorVinculo.name : 'Sem lançamentos'}</p><p className="text-xs text-teal-700 mt-1">{activeDashboardMetrics.melhorVinculo ? `${formatCurrency(activeDashboardMetrics.melhorVinculo.rHora)}/h` : '—'}</p></div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                  <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden"><div className="h-1.5 bg-[#6B2137]" /><div className="p-5 space-y-2 text-xs"><div className="flex justify-between font-semibold text-sm"><span>IriMar Saúde</span><span className="text-[#6B2137]">{formatCurrency(activeDashboardMetrics.irImar.liquido)}</span></div><p className="text-slate-500">{activeDashboardMetrics.irImar.dias}d • {activeDashboardMetrics.irImar.horas}h • {formatCurrency(activeDashboardMetrics.irImar.rHoraLiquido)}/h</p><p className="text-slate-400">Part: {activeDashboardMetrics.irImar.partQtd} • Unimed: {activeDashboardMetrics.irImar.uniQtd} • Ret: {activeDashboardMetrics.irImar.retQtd}</p></div></div>
+                  <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden"><div className="h-1.5 bg-teal-600" /><div className="p-5 space-y-2 text-xs"><div className="flex justify-between font-semibold text-sm"><span>HP Saúde</span><span className="text-teal-700">{formatCurrency(activeDashboardMetrics.hpSaude.liquido)}</span></div><p className="text-slate-500">{activeDashboardMetrics.hpSaude.dias}d • {activeDashboardMetrics.hpSaude.horas}h • {formatCurrency(activeDashboardMetrics.hpSaude.rHoraLiquido)}/h</p></div></div>
+                  <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden"><div className="h-1.5 bg-sky-700" /><div className="p-5 space-y-2 text-xs"><div className="flex justify-between font-semibold text-sm"><span>Online / Pix PJ</span><span className="text-sky-800">{formatCurrency(activeDashboardMetrics.online.liquido)}</span></div><p className="text-slate-500">{activeDashboardMetrics.online.totalAtendimentos} cons. • {activeDashboardMetrics.online.horas}h • {formatCurrency(activeDashboardMetrics.online.rHoraLiquido)}/h</p></div></div>
+                </div>
+
+                {dashboardPeriod === 'year' && (
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80">
+                    <h3 className="text-sm font-semibold mb-4">Evolução Mensal em {selectedYear}</h3>
+                    <div className="h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={annualDashboardData.monthlySeries}><CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" /><XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip formatter={(v) => formatCurrency(v)} /><Legend /><Bar dataKey="Bruto" fill="#94A3B8" radius={[6, 6, 0, 0]} /><Bar dataKey="Líquido" fill="#0F766E" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80">
+                    <h3 className="text-sm font-semibold mb-4">Bruto vs. Líquido</h3>
+                    <div className="h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={activeDashboardChartData}><CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip formatter={(v) => formatCurrency(v)} /><Legend /><Bar dataKey="Bruto" fill="#94A3B8" radius={[6, 6, 0, 0]} /><Bar dataKey="Líquido" fill="#0F766E" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                  </div>
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80">
+                    <h3 className="text-sm font-semibold mb-4">Retorno Líquido por Hora (R$/h)</h3>
+                    <div className="h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={activeDashboardChartData}><CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip formatter={(v) => `${formatCurrency(v)}/h`} /><Bar dataKey="rHora" name="R$/Hora Líq." fill="#6B2137" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'lancar' && (
+              <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+                <div className="px-6 py-4 bg-slate-50 border-b flex items-center justify-between">
+                  <h2 className="font-semibold text-base">{editingId ? 'Editar Lançamento' : 'Registrar Dia de Trabalho'}</h2>
+                  {editingId && <button type="button" onClick={resetForm} className="text-xs bg-white border px-3 py-1.5 rounded-xl">Cancelar</button>}
+                </div>
+                <form onSubmit={handleSubmitRecord} className="p-6 space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {companies.filter((c) => !c.hidden || formClinic === c.id).map((comp) => (
+                      <button key={comp.id} type="button" onClick={() => handleClinicChange(comp.id)} style={formClinic === comp.id ? { borderColor: comp.color, backgroundColor: `${comp.color}12`, color: comp.color } : undefined} className="p-3.5 rounded-2xl border-2 text-left text-xs sm:text-sm font-semibold cursor-pointer border-slate-200">
+                        {comp.name}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div><label className="block text-xs font-semibold text-slate-600 mb-1">Data</label><input type="date" value={formDate} onChange={(e) => handleDateChange(e.target.value)} required className="w-full bg-slate-50 border rounded-xl px-3 py-2 text-sm" /></div>
+                    <div><label className="block text-xs font-semibold text-slate-600 mb-1">Horas</label><input type="number" step="0.5" value={formHours} onChange={(e) => setFormHours(Number(e.target.value))} required className="w-full bg-slate-50 border rounded-xl px-3 py-2 text-sm" /></div>
+                  </div>
+                  {formClinic === 'irImar' && (
+                    <div className="space-y-4">
+                      <div onDragOver={(e) => { e.preventDefault(); setIsDraggingPrint(true); }} onDragLeave={() => setIsDraggingPrint(false)} onDrop={(e) => { e.preventDefault(); setIsDraggingPrint(false); if (e.dataTransfer?.files?.[0]) processPrintImageFile(e.dataTransfer.files[0]); }} onClick={() => fileInputRef.current?.click()} className={`rounded-2xl border-2 border-dashed p-5 text-center cursor-pointer ${isDraggingPrint ? 'border-[#6B2137] bg-[#FAF2F4]' : 'border-slate-300 bg-slate-50'}`}>
+                        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { if (e.target.files?.[0]) processPrintImageFile(e.target.files[0]); e.target.value = ''; }} />
+                        {ocrLoading ? <p className="text-xs font-semibold text-[#6B2137]">Lendo agenda... {ocrProgress}%</p> : <p className="text-xs font-semibold text-slate-700">Arraste o print da agenda IriMar aqui, clique ou dê Ctrl+V</p>}
+                      </div>
+                      {ocrItems.length > 0 && (
+                        <div className="rounded-2xl border border-[#E8CDD4] bg-[#FAF2F4]/40 p-4 space-y-2">
+                          <div className="flex justify-between text-xs font-semibold text-[#6B2137]"><span>Conferência ({ocrItems.length})</span><button type="button" onClick={handleAddManualOcrItem} className="bg-white border px-2 py-0.5 rounded">+ Adicionar</button></div>
+                          {ocrItems.map((it) => (
+                            <div key={it.id} className="flex items-center justify-between bg-white rounded-xl px-3 py-1.5 border text-xs">
+                              <span className="truncate">{it.time} {it.patient}</span>
+                              <div className="flex gap-1">
+                                {['particular', 'unimed', 'retorno', 'ignorar'].map((t) => (
+                                  <button key={t} type="button" onClick={() => handleUpdateOcrItemType(it.id, t)} className={`px-2 py-0.5 rounded text-[10px] ${it.type === t ? 'bg-[#6B2137] text-white' : 'bg-slate-100'}`}>{t}</button>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="bg-slate-50 p-3 rounded-xl text-center"><p className="text-xs font-semibold">Particulares ({formatCurrency(settings.irImarParticular)})</p><div className="flex justify-center items-center gap-2 mt-2"><button type="button" onClick={() => setFormParticulares(Math.max(0, formParticulares - 1))} className="w-8 h-8 bg-white border rounded-lg">-</button><span className="font-bold text-[#6B2137]">{formParticulares}</span><button type="button" onClick={() => setFormParticulares(formParticulares + 1)} className="w-8 h-8 bg-[#6B2137] text-white rounded-lg">+</button></div></div>
+                        <div className="bg-slate-50 p-3 rounded-xl text-center"><p className="text-xs font-semibold">Unimed ({formatCurrency(settings.irImarUnimed)})</p><div className="flex justify-center items-center gap-2 mt-2"><button type="button" onClick={() => setFormUnimed(Math.max(0, formUnimed - 1))} className="w-8 h-8 bg-white border rounded-lg">-</button><span className="font-bold text-teal-700">{formUnimed}</span><button type="button" onClick={() => setFormUnimed(formUnimed + 1)} className="w-8 h-8 bg-teal-700 text-white rounded-lg">+</button></div></div>
+                        <div className="bg-slate-50 p-3 rounded-xl text-center"><p className="text-xs font-semibold">Retornos (R$ 0)</p><div className="flex justify-center items-center gap-2 mt-2"><button type="button" onClick={() => setFormRetornos(Math.max(0, formRetornos - 1))} className="w-8 h-8 bg-white border rounded-lg">-</button><span className="font-bold text-amber-700">{formRetornos}</span><button type="button" onClick={() => setFormRetornos(formRetornos + 1)} className="w-8 h-8 bg-amber-600 text-white rounded-lg">+</button></div></div>
+                      </div>
+                      {(settings.irImarProcedimentos || []).length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {settings.irImarProcedimentos.map((proc) => {
+                            const q = Number(formProcedimentos[proc.id]) || 0;
+                            return (
+                              <div key={proc.id} className="flex items-center justify-between bg-slate-50 border rounded-xl px-3 py-2 text-xs">
+                                <span>{proc.name} ({formatCurrency(proc.value)})</span>
+                                <div className="flex items-center gap-2"><button type="button" onClick={() => setFormProcedimentos((p) => ({ ...p, [proc.id]: Math.max(0, q - 1) }))} className="w-6 h-6 bg-white border rounded">-</button><span>{q}</span><button type="button" onClick={() => setFormProcedimentos((p) => ({ ...p, [proc.id]: q + 1 }))} className="w-6 h-6 bg-[#6B2137] text-white rounded">+</button></div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {formClinic === 'hpSaude' && (
+                    <div className="grid grid-cols-3 gap-3">
+                      <select value={formHpUnit} onChange={(e) => setFormHpUnit(e.target.value)} className="bg-slate-50 border rounded-xl px-3 py-2 text-sm"><option>Praia de Leste</option><option>Paranaguá</option></select>
+                      <select value={formHpType} onChange={(e) => { setFormHpType(e.target.value); setFormHours(e.target.value === '8h' ? 8 : e.target.value === '4h' ? 4 : 12); }} className="bg-slate-50 border rounded-xl px-3 py-2 text-sm"><option value="12h">12h ({formatCurrency(settings.hpPlantao12h)})</option><option value="8h">8h ({formatCurrency(settings.hpPlantao8h)})</option><option value="4h">4h ({formatCurrency(settings.hpPlantao4h)})</option></select>
+                      <input type="number" placeholder="Valor opcional" value={formHpCustomVal} onChange={(e) => setFormHpCustomVal(e.target.value)} className="bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
+                    </div>
+                  )}
+                  {formClinic === 'online' && (
+                    <div className="grid grid-cols-2 gap-3">
+                      <input type="number" min="0" value={formOnlineQtd} onChange={(e) => setFormOnlineQtd(Number(e.target.value))} placeholder="Qtd consultas" className="bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
+                      <input type="number" step="0.01" value={formOnlineCustomTotal} onChange={(e) => setFormOnlineCustomTotal(e.target.value)} placeholder="Total Pix (opcional)" className="bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
+                    </div>
+                  )}
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div className="flex gap-1">{[0, 25, 50, 100].map((pct) => <button key={pct} type="button" onClick={() => setFormSpecialBonusPct(pct)} className={`flex-1 py-1.5 rounded-lg border font-semibold ${Number(formSpecialBonusPct) === pct ? 'bg-amber-600 text-white' : 'bg-white'}`}>{pct === 0 ? 'Normal' : `+${pct}%`}</button>)}</div>
+                    <input type="number" value={formSpecialBonusPct} onChange={(e) => setFormSpecialBonusPct(Math.max(0, Number(e.target.value)))} placeholder="% extra" className="bg-white border rounded-lg px-2 py-1" />
+                    <input type="text" value={formSpecialLabel} onChange={(e) => setFormSpecialLabel(e.target.value)} placeholder="Motivo (ex.: Feriado)" className="bg-white border rounded-lg px-2 py-1" />
+                  </div>
+                  <input type="text" value={formNotes} onChange={(e) => setFormNotes(e.target.value)} placeholder="Observações (opcional)" className="w-full bg-slate-50 border rounded-xl px-3.5 py-2 text-sm" />
+                  {existingSameDayRecord && (
+                    <div className="rounded-xl bg-teal-50 border border-teal-200 p-3 flex justify-between items-center text-xs">
+                      <span>Já existe lançamento em {formatDateBR(formDate)}.</span>
+                      <div className="flex gap-1">
+                        <button type="button" onClick={() => setMergeSameDayMode('merge')} className={`px-2.5 py-1 rounded-lg ${mergeSameDayMode === 'merge' ? 'bg-teal-700 text-white' : 'bg-white border'}`}>Somar</button>
+                        <button type="button" onClick={() => setMergeSameDayMode('separate')} className={`px-2.5 py-1 rounded-lg ${mergeSameDayMode === 'separate' ? 'bg-slate-800 text-white' : 'bg-white border'}`}>Separar</button>
+                      </div>
+                    </div>
+                  )}
+                  <div className="bg-slate-50 rounded-2xl p-4 border flex justify-between items-center text-xs">
+                    <div className="flex gap-4">
+                      <div><span className="text-slate-400 block">Bruto</span><strong>{formatCurrency(formEstimate.bruto)}</strong></div>
+                      <div><span className="text-slate-400 block">Líquido</span><strong className="text-teal-700">{formatCurrency(formEstimate.liq)}</strong></div>
+                      <div><span className="text-slate-400 block">R$/h</span><strong>{formatCurrency(formEstimate.rHora)}/h</strong></div>
+                    </div>
+                    <button type="submit" className="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-6 py-2.5 rounded-xl cursor-pointer">{editingId ? 'Salvar Alterações' : 'Registrar Dia'}</button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {activeTab === 'historico' && (
+              <div className="space-y-4">
+                {duplicateDayGroups.length > 0 && (
+                  <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex justify-between items-center text-xs">
+                    <span>Encontramos {duplicateDayGroups.length} dia(s) com múltiplos lançamentos.</span>
+                    <button type="button" onClick={handleMergeDuplicateDays} className="bg-amber-600 text-white px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Juntar lançamentos</button>
+                  </div>
+                )}
+                <div className="flex flex-wrap justify-between gap-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    {[{ id: 'todos', label: 'Todos' }, ...companies.map((c) => ({ id: c.id, label: c.name }))].map((f) => (
+                      <button key={f.id} onClick={() => setHistoryFilter(f.id)} className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer ${historyFilter === f.id ? 'bg-teal-700 text-white' : 'bg-white border'}`}>{f.label}</button>
+                    ))}
+                  </div>
+                  <button type="button" onClick={() => { setClearScope('history'); setShowClearModal(true); }} className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl cursor-pointer">Zerar Dados</button>
+                </div>
+                <div className="bg-white rounded-2xl border overflow-hidden">
+                  <table className="w-full text-left text-xs">
+                    <thead><tr className="bg-slate-50 border-b text-slate-500 uppercase"><th className="py-3 px-4">Data</th><th className="py-3 px-4">Vínculo</th><th className="py-3 px-4 text-center">Horas</th><th className="py-3 px-4">Detalhes</th><th className="py-3 px-4 text-right">Bruto</th><th className="py-3 px-4 text-right">Líquido</th><th className="py-3 px-4 text-right">Ações</th></tr></thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredHistory.length === 0 ? <tr><td colSpan={7} className="py-8 text-center text-slate-400">Nenhum lançamento em {formatMonthBR(selectedMonth)}.</td></tr> : filteredHistory.map((r) => (
+                        <tr key={r.id}>
+                          <td className="py-3 px-4 font-semibold">{formatDateBR(r.date)}</td>
+                          <td className="py-3 px-4">{r.clinic === 'irImar' ? 'IriMar Saúde' : r.clinic === 'hpSaude' ? `HP (${r.unit})` : r.clinic === 'online' ? 'Online / Pix PJ' : getCompanyMeta(r.clinic, r).name}</td>
+                          <td className="py-3 px-4 text-center">{r.hours}h</td>
+                          <td className="py-3 px-4 text-slate-600">{r.clinic === 'irImar' ? `${r.particulares || 0}P • ${r.unimed || 0}U • ${r.retornos || 0}R` : r.notes || '—'}</td>
+                          <td className="py-3 px-4 text-right">{formatCurrency(r.brutoTotal)}</td>
+                          <td className="py-3 px-4 text-right font-semibold text-teal-700">{formatCurrency(r.liquidoTotal)}</td>
+                          <td className="py-3 px-4 text-right whitespace-nowrap"><button onClick={() => handleEditRecord(r)} className="p-1 text-slate-400 hover:text-teal-700 mr-1"><Edit3 className="w-4 h-4" /></button><button onClick={() => handleDeleteRecord(r.id)} className="p-1 text-slate-400 hover:text-rose-600"><Trash2 className="w-4 h-4" /></button></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'pagamentos' && (
+              <div className="space-y-5">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white rounded-2xl p-4 border"><span className="text-[11px] uppercase text-slate-400">Previsto</span><p className="text-xl font-semibold mt-1">{formatCurrency(paymentSummary.expected)}</p></div>
+                  <div className="bg-white rounded-2xl p-4 border border-teal-200"><span className="text-[11px] uppercase text-teal-700">Recebido</span><p className="text-xl font-semibold text-teal-700 mt-1">{formatCurrency(paymentSummary.received)}</p></div>
+                  <div className="bg-white rounded-2xl p-4 border border-amber-200"><span className="text-[11px] uppercase text-amber-700">Em Aberto</span><p className="text-xl font-semibold text-amber-700 mt-1">{formatCurrency(paymentSummary.pending)}</p></div>
+                  <div className="bg-rose-50 rounded-2xl p-4 border border-rose-200"><span className="text-[11px] uppercase text-rose-700">Em Atraso</span><p className="text-xl font-semibold text-rose-700 mt-1">{formatCurrency(paymentSummary.overdue)}</p></div>
+                </div>
+                <div className="bg-white rounded-2xl border p-5 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <h3 className="font-semibold text-sm">{editingPaymentId ? 'Editar Recebimento' : 'Novo Recebimento'}</h3>
+                    <button type="button" onClick={handleGenerateReceivablesFromMonth} className="text-xs bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-xl cursor-pointer">Puxar de {formatMonthBR(selectedMonth)}</button>
+                  </div>
+                  <form onSubmit={handleSavePayment} className="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
+                    <input type="month" value={payCompetence} onChange={(e) => { setPayCompetence(e.target.value); setPayDueDate(calcDueDateFromCompetence(e.target.value, payDelayDays)); }} required className="bg-slate-50 border rounded-xl px-3 py-2" />
+                    <select value={paySource} onChange={(e) => setPaySource(e.target.value)} className="bg-slate-50 border rounded-xl px-3 py-2">{paymentSourceOptions.map((o) => <option key={o.label} value={o.label}>{o.label}</option>)}</select>
+                    <input type="number" step="0.01" value={payExpected} onChange={(e) => setPayExpected(e.target.value)} placeholder="Previsto (R$)" required className="bg-slate-50 border rounded-xl px-3 py-2" />
+                    <input type="number" step="0.01" value={payReceived} onChange={(e) => setPayReceived(e.target.value)} placeholder="Recebido (R$)" className="bg-slate-50 border rounded-xl px-3 py-2" />
+                    <button type="submit" className="bg-teal-700 text-white font-semibold rounded-xl px-4 py-2 cursor-pointer">Salvar</button>
+                  </form>
+                </div>
+                <div className="bg-white rounded-2xl border overflow-hidden">
+                  <table className="w-full text-left text-xs">
+                    <thead><tr className="bg-slate-50 border-b text-slate-500"><th className="py-3 px-4">Comp.</th><th className="py-3 px-4">Empresa</th><th className="py-3 px-4 text-right">Previsto</th><th className="py-3 px-4 text-right">Recebido</th><th className="py-3 px-4 text-right">Falta</th><th className="py-3 px-4">Status</th><th className="py-3 px-4 text-right">Ações</th></tr></thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredPayments.length === 0 ? <tr><td colSpan={7} className="py-8 text-center text-slate-400">Nenhum pagamento registrado.</td></tr> : filteredPayments.map((p) => (
+                        <tr key={p.id}><td className="py-3 px-4 font-semibold">{formatMonthBR(p.competence)}</td><td className="py-3 px-4">{p.source}</td><td className="py-3 px-4 text-right">{formatCurrency(p.expected)}</td><td className="py-3 px-4 text-right text-teal-700 font-semibold">{formatCurrency(p.received)}</td><td className="py-3 px-4 text-right text-rose-600">{formatCurrency(p.pending)}</td><td className="py-3 px-4">{p.status === 'pago' ? 'Quitado' : p.status === 'atrasado' ? `Atrasado (${p.daysLate}d)` : 'Em aberto'}</td><td className="py-3 px-4 text-right whitespace-nowrap">{!p.isPaid && <button onClick={() => handleMarkPaymentFull(p.id)} className="p-1 text-teal-600"><Check className="w-4 h-4" /></button>}<button onClick={() => handleEditPayment(p)} className="p-1 text-slate-400"><Edit3 className="w-4 h-4" /></button><button onClick={() => handleDeletePayment(p.id)} className="p-1 text-slate-400 hover:text-rose-600"><Trash2 className="w-4 h-4" /></button></td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'rendimento' && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={() => setPerfSubTab('comparacao')} className={`px-4 py-2 rounded-xl text-xs font-medium cursor-pointer ${perfSubTab === 'comparacao' ? 'bg-slate-800 text-white' : 'bg-white border'}`}>Comparação de Serviços</button>
+                  <button onClick={() => setPerfSubTab('irImar')} className={`px-4 py-2 rounded-xl text-xs font-medium cursor-pointer ${perfSubTab === 'irImar' ? 'bg-[#6B2137] text-white' : 'bg-white border'}`}>IriMar Saúde (Agenda & Metas)</button>
+                  <button onClick={() => setPerfSubTab('hp')} className={`px-4 py-2 rounded-xl text-xs font-medium cursor-pointer ${perfSubTab === 'hp' ? 'bg-teal-700 text-white' : 'bg-white border'}`}>HP Saúde</button>
+                </div>
+
+                {perfSubTab === 'comparacao' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <div className="lg:col-span-2 bg-white rounded-2xl border p-5">
+                      <h4 className="text-sm font-semibold mb-3">Remuneração/Hora × Atendimentos/Hora</h4>
+                      <div className="h-64"><ResponsiveContainer width="100%" height="100%"><ScatterChart><CartesianGrid strokeDasharray="3 3" /><XAxis type="number" dataKey="patientsPerHour" unit=" pac/h" /><YAxis type="number" dataKey="rHoraLiquido" tickFormatter={(v) => `R$${v}`} /><ZAxis type="number" dataKey="score" range={[140, 400]} /><Tooltip /><Scatter data={serviceComparison}>{serviceComparison.map((e) => <Cell key={e.id} fill={e.color} />)}</Scatter></ScatterChart></ResponsiveContainer></div>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-sky-200 p-5 space-y-3 text-xs">
+                      <h4 className="text-sm font-semibold text-sky-900">Trocar Turno pelo Online</h4>
+                      <div className="grid grid-cols-3 gap-1">{[{ id: 'hp12', l: 'HP 12h' }, { id: 'hp8', l: 'HP 8h' }, { id: 'irImar8', l: 'IriMar 8h' }].map((o) => <button key={o.id} type="button" onClick={() => setCompSwapSource(o.id)} className={`py-1.5 rounded-lg border font-semibold ${compSwapSource === o.id ? 'bg-sky-700 text-white' : 'bg-slate-50'}`}>{o.l}</button>)}</div>
+                      <div className="bg-sky-50 rounded-xl p-3 space-y-1.5">
+                        <div className="flex justify-between"><span>{swapAnalysis.label}:</span><strong>{formatCurrency(swapAnalysis.shiftNet)}</strong></div>
+                        <div className="flex justify-between"><span>Consultas Online:</span><strong className="text-sky-800">{swapAnalysis.consultsNeeded}x</strong></div>
+                        <div className="flex justify-between"><span>Tempo livre ganho:</span><strong className="text-teal-700">+{swapAnalysis.hoursSaved.toFixed(1)}h</strong></div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {perfSubTab === 'irImar' && (
+                  <div className="space-y-5">
+                    <div className="bg-white rounded-2xl border p-6 space-y-4">
+                      <h3 className="text-base font-semibold text-[#6B2137]">Simulador de Agenda — IriMar Saúde</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
+                        <div><span className="block font-semibold mb-1">Slot</span><div className="grid grid-cols-4 gap-1">{[45, 40, 35, 30].map((m) => <button key={m} type="button" onClick={() => setSimSlotMin(m)} className={`py-1.5 rounded border ${simSlotMin === m ? 'bg-[#6B2137] text-white' : 'bg-slate-50'}`}>{m}m</button>)}</div></div>
+                        <div><span className="block font-semibold mb-1">Turno</span><div className="grid grid-cols-2 gap-1">{[8, 4].map((h) => <button key={h} type="button" onClick={() => setSimShiftHours(h)} className={`py-1.5 rounded border ${simShiftHours === h ? 'bg-[#6B2137] text-white' : 'bg-slate-50'}`}>{h}h</button>)}</div></div>
+                        <div><span className="block font-semibold mb-1">Ocupação: {simOccupancyPct}%</span><input type="range" min="30" max="100" step="5" value={simOccupancyPct} onChange={(e) => setSimOccupancyPct(Number(e.target.value))} className="w-full" /></div>
+                        <div><span className="block font-semibold mb-1">Particulares: {simParticularPct}%</span><input type="range" min="0" max="100" step="10" value={simParticularPct} onChange={(e) => setSimParticularPct(Number(e.target.value))} className="w-full" /></div>
+                        <div><span className="block font-semibold mb-1">Retornos: {simReturnPct}%</span><input type="range" min="0" max="50" step="5" value={simReturnPct} onChange={(e) => setSimReturnPct(Number(e.target.value))} className="w-full" /></div>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-2 border-t">
+                        <div className="bg-[#FAF2F4] p-3 rounded-xl">Vagas: <strong>{irImarSim.occupiedSlots}/{irImarSim.maxSlots}</strong></div>
+                        <div className="bg-slate-50 p-3 rounded-xl">Líquido/Dia: <strong>{formatCurrency(irImarSim.totalLiquido)}</strong></div>
+                        <div className="bg-teal-50 p-3 rounded-xl">R$/h Líq.: <strong className="text-teal-800">{formatCurrency(irImarSim.rHoraLiquido)}/h</strong></div>
+                        <div className="bg-slate-50 p-3 rounded-xl">Ref. HP 12h: <strong>{formatCurrency(irImarSim.hpRef12h)}/h</strong></div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-[#E8CDD4] p-6 space-y-4 text-xs">
+                      <h3 className="text-base font-semibold text-[#6B2137]">Metas Mensais & Negociação</h3>
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div><label className="block font-semibold mb-1">Meta Mensal (R$)</label><input type="number" step="500" value={negTargetMonthly} onChange={(e) => setNegTargetMonthly(Number(e.target.value))} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                        <div><label className="block font-semibold mb-1">Novo Fixo (R$)</label><input type="number" step="250" value={negProposedFixo} onChange={(e) => setNegProposedFixo(Number(e.target.value))} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                        <div><label className="block font-semibold mb-1">Novo Particular (R$)</label><input type="number" step="5" value={negProposedPart} onChange={(e) => setNegProposedPart(Number(e.target.value))} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                        <div><label className="block font-semibold mb-1">Nova Unimed (R$)</label><input type="number" step="5" value={negProposedUni} onChange={(e) => setNegProposedUni(Number(e.target.value))} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                      </div>
+                      <p className="text-slate-600">Tabela atual exige <strong>{irImarNegotiation.current.mixTotalSlotsMonth} atend./mês</strong> ({irImarNegotiation.current.occupancyNeededPct.toFixed(0)}% da agenda). Contraproposta cai para <strong>{irImarNegotiation.proposed.mixTotalSlotsMonth} atend./mês</strong>.</p>
+                    </div>
+                  </div>
+                )}
+
+                {perfSubTab === 'hp' && (
+                  <div className="bg-white rounded-2xl border p-8 text-center text-xs text-slate-500">
+                    Nenhum plantão histórico pré-carregado da HP Saúde (dados antigos removidos).
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'config' && (
+              <div className="max-w-4xl mx-auto space-y-6">
+                <div className="bg-rose-50 rounded-2xl border border-rose-200 p-5 flex justify-between items-center gap-4">
+                  <div className="text-xs text-rose-800"><strong className="block text-sm">Zerar / Limpar Dados do Sistema</strong>Escolha apagar Histórico, Pagamentos ou fazer Reset Completo.</div>
+                  <button type="button" onClick={() => { setClearScope('all'); setShowClearModal(true); }} className="bg-rose-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Zerar Sistema...</button>
+                </div>
+
+                <div className="bg-white rounded-2xl border p-6 space-y-4">
+                  <h3 className="font-semibold text-sm">Gerenciar Empresas e Vínculos</h3>
+                  <div className="space-y-2">
+                    {companies.map((c) => (
+                      <div key={c.id} className="flex items-center justify-between border rounded-xl px-4 py-2.5 text-xs">
+                        <span className="font-semibold">{c.name} <span className="text-slate-400 font-normal">({c.regime})</span></span>
+                        <div className="flex gap-2">
+                          <button type="button" onClick={() => handleToggleHideCompany(c.id)} className="border px-2.5 py-1 rounded-lg">{c.hidden ? 'Reativar' : 'Ocultar'}</button>
+                          {c.type === 'custom' && <button type="button" onClick={() => handleDeleteCompany(c.id)} className="text-rose-600"><Trash2 className="w-4 h-4" /></button>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-3 border-t text-xs">
+                    <input type="text" value={newCompName} onChange={(e) => setNewCompName(e.target.value)} placeholder="Nova empresa" className="bg-slate-50 border rounded-xl px-3 py-2" />
+                    <select value={newCompModel} onChange={(e) => setNewCompModel(e.target.value)} className="bg-slate-50 border rounded-xl px-3 py-2"><option value="plantao">Plantão</option><option value="consulta">Consulta</option></select>
+                    <input type="number" value={newCompValue} onChange={(e) => setNewCompValue(e.target.value)} placeholder="Valor (R$)" className="bg-slate-50 border rounded-xl px-3 py-2" />
+                    <button type="button" onClick={handleAddCompany} className="bg-teal-700 text-white font-semibold rounded-xl px-4 py-2 cursor-pointer">+ Incluir</button>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-2xl border p-6 space-y-4 text-xs">
+                  <h3 className="font-semibold text-sm text-[#6B2137]">Regras — IriMar Saúde</h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div><label className="block font-semibold mb-1">Fixo Mensal</label><input type="number" value={settings.irImarFixoMensal} onChange={(e) => setSettings({ ...settings, irImarFixoMensal: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                    <div><label className="block font-semibold mb-1">Particular</label><input type="number" value={settings.irImarParticular} onChange={(e) => setSettings({ ...settings, irImarParticular: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                    <div><label className="block font-semibold mb-1">Unimed</label><input type="number" value={settings.irImarUnimed} onChange={(e) => setSettings({ ...settings, irImarUnimed: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                    <div><label className="block font-semibold mb-1">Imposto (%)</label><input type="number" step="0.5" value={settings.irImarImpostoPct} onChange={(e) => setSettings({ ...settings, irImarImpostoPct: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                  </div>
+                  <div className="pt-3 border-t space-y-2">
+                    <span className="font-semibold block">Procedimentos Remunerados</span>
+                    {(settings.irImarProcedimentos || []).map((p) => (
+                      <div key={p.id} className="flex justify-between items-center bg-slate-50 border rounded-xl px-3 py-2">
+                        <span>{p.name}</span>
+                        <div className="flex gap-2 items-center">
+                          <input type="number" value={p.value} onChange={(e) => handleUpdateProcedureVal(p.id, e.target.value)} className="w-20 bg-white border rounded px-2 py-1" />
+                          <button type="button" onClick={() => handleRemoveProcedure(p.id)} className="text-rose-600"><Trash2 className="w-4 h-4" /></button>
+                        </div>
+                      </div>
+                    ))}
+                    <div className="grid grid-cols-3 gap-2">
+                      <input type="text" value={newProcName} onChange={(e) => setNewProcName(e.target.value)} placeholder="Nome" className="bg-slate-50 border rounded-xl px-3 py-2" />
+                      <input type="number" value={newProcVal} onChange={(e) => setNewProcVal(e.target.value)} placeholder="Valor" className="bg-slate-50 border rounded-xl px-3 py-2" />
+                      <button type="button" onClick={handleAddProcedure} className="bg-[#6B2137] text-white font-semibold rounded-xl px-3 py-2 cursor-pointer">+ Adicionar</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+                  <div className="bg-white rounded-2xl border p-5 space-y-3">
+                    <h3 className="font-semibold text-sm text-teal-800">Regras — HP Saúde</h3>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div><label className="block mb-1">12h</label><input type="number" value={settings.hpPlantao12h} onChange={(e) => setSettings({ ...settings, hpPlantao12h: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                      <div><label className="block mb-1">8h</label><input type="number" value={settings.hpPlantao8h} onChange={(e) => setSettings({ ...settings, hpPlantao8h: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                      <div><label className="block mb-1">4h</label><input type="number" value={settings.hpPlantao4h} onChange={(e) => setSettings({ ...settings, hpPlantao4h: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                      <div><label className="block mb-1">Imposto (%)</label><input type="number" step="0.5" value={settings.hpImpostoPct} onChange={(e) => setSettings({ ...settings, hpImpostoPct: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-2xl border p-5 space-y-3">
+                    <h3 className="font-semibold text-sm text-sky-800">Regras — Online / Pix PJ</h3>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div><label className="block mb-1">Consulta (R$)</label><input type="number" value={settings.onlineConsulta} onChange={(e) => setSettings({ ...settings, onlineConsulta: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                      <div><label className="block mb-1">Imposto (%)</label><input type="number" step="0.5" value={settings.onlineImpostoPct} onChange={(e) => setSettings({ ...settings, onlineImpostoPct: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </main>
+
+          {showClearModal && (
+            <div className="no-print fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 text-xs">
+                <h3 className="font-semibold text-sm text-rose-700">Confirmar Limpeza</h3>
+                {[{ id: 'history', t: 'Apenas Histórico Diário' }, { id: 'history_payments', t: 'Histórico + Pagamentos' }, { id: 'all', t: 'Zerar TUDO' }].map((o) => (
+                  <button key={o.id} type="button" onClick={() => setClearScope(o.id)} className={`w-full text-left p-3 rounded-xl border ${clearScope === o.id ? 'border-rose-500 bg-rose-50' : ''}`}>{o.t}</button>
+                ))}
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setShowClearModal(false)} className="px-4 py-2 rounded-xl bg-slate-100">Cancelar</button>
+                  <button type="button" onClick={handleClearHistory} className="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Confirmar</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {showReportModal && (
+            <div className="print-modal-wrapper fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+              <div className="printable-report bg-white rounded-2xl max-w-3xl w-full p-6 space-y-4 text-xs">
+                <div className="no-print flex justify-between items-center border-b pb-3">
+                  <strong className="text-sm">Relatório — {formatMonthBR(selectedMonth)}</strong>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => window.print()} className="bg-teal-700 text-white px-4 py-2 rounded-xl cursor-pointer">Imprimir / PDF</button>
+                    <button type="button" onClick={() => setShowReportModal(false)} className="p-2 bg-slate-100 rounded-xl"><X className="w-4 h-4" /></button>
+                  </div>
+                </div>
+                <div className="flex justify-between border-b-2 border-teal-700 pb-2">
+                  <div><strong className="text-base">PlantãoMetrics</strong> — Dra. Júlia Sirtoli • CRM-PR 65107</div>
+                  <div>Competência: <strong>{formatMonthBR(selectedMonth)}</strong></div>
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="border p-3 rounded-xl">Bruto: <strong>{formatCurrency(metrics.totalBruto)}</strong></div>
+                  <div className="border p-3 rounded-xl">Líquido: <strong>{formatCurrency(metrics.totalLiquido)}</strong></div>
+                  <div className="border p-3 rounded-xl">Horas: <strong>{metrics.totalHoras}h</strong></div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
