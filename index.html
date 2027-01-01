@@ -15,33 +15,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      margin: 0;
-      background: #F4F7F6;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    }
-    @media print {
-      @page { size: A4; margin: 12mm; }
-      body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .no-print { display: none !important; }
-      .print-modal-wrapper {
-        position: static !important;
-        inset: auto !important;
-        background: transparent !important;
-        padding: 0 !important;
-        display: block !important;
-      }
-      .printable-report {
-        max-width: 100% !important;
-        max-height: none !important;
-        overflow: visible !important;
-        box-shadow: none !important;
-        border: none !important;
-        border-radius: 0 !important;
-      }
-    }
-  </style>
 </head>
 <body>
   <div id="root"></div>
@@ -49,15 +22,57 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo, useRef } = React;
     const {
-      LayoutDashboard, PlusCircle, History, Settings, Download, Trash2, Edit3,
-      Building2, Stethoscope, Laptop, Calendar, Clock, TrendingUp, DollarSign,
-      Plus, Minus, CheckCircle2, AlertCircle, Activity, Upload, X, Loader2,
-      Wallet, Eye, EyeOff, AlertTriangle, Check, RefreshCw, ChevronDown,
-      ChevronUp, ChevronLeft, ChevronRight, Printer, Sparkles, Scale, FileText
+      LayoutDashboard,
+      PlusCircle,
+      History,
+      Settings,
+      Download,
+      Trash2,
+      Edit3,
+      Building2,
+      Stethoscope,
+      Laptop,
+      Calendar,
+      Clock,
+      TrendingUp,
+      DollarSign,
+      Plus,
+      Minus,
+      CheckCircle2,
+      AlertCircle,
+      Activity,
+      Upload,
+      X,
+      Loader2,
+      Wallet,
+      Eye,
+      EyeOff,
+      AlertTriangle,
+      Check,
+      RefreshCw,
+      ChevronDown,
+      ChevronUp,
+      ChevronLeft,
+      ChevronRight,
+      Printer,
+      Sparkles,
+      Scale,
+      FileText
     } = window.lucideReact || window.LucideReact;
     const {
-      ResponsiveContainer, BarChart, Bar, ScatterChart, Scatter, ZAxis, Cell,
-      XAxis, YAxis, Tooltip, Legend, CartesianGrid, ReferenceLine
+      ResponsiveContainer,
+      BarChart,
+      Bar,
+      ScatterChart,
+      Scatter,
+      ZAxis,
+      Cell,
+      XAxis,
+      YAxis,
+      Tooltip,
+      Legend,
+      CartesianGrid,
+      ReferenceLine
     } = Recharts;
 
     // ==================== CONSTANTES E CHAVES DE ARMAZENAMENTO ====================
@@ -70,12 +85,38 @@
       SHEETS_URL: 'plantaometrics_sheets_url_v1'
     };
 
+    // Link do seu conector privado do Google Sheets (Apps Script)
     const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyjEfBN2LUikoNd28j0y7Lqjbq3zOSPwDyrFudXSXJlHl4V4Gh0koV2XmEYReNKAwxZxQ/exec';
 
+    // Empresas/vínculos padrão (podem ser ocultados sem apagar histórico)
     const DEFAULT_COMPANIES = [
-      { id: 'irImar', name: 'IriMar Saúde', type: 'builtin', color: '#6B2137', regime: 'PJ / NF', prazoDias: 30, hidden: false },
-      { id: 'hpSaude', name: 'HP Saúde', type: 'builtin', color: '#0F766E', regime: 'Sócia / SCP', prazoDias: 60, hidden: false },
-      { id: 'online', name: 'Online / Pix PJ', type: 'builtin', color: '#0369A1', regime: 'NF PJ', prazoDias: 0, hidden: false }
+      {
+        id: 'irImar',
+        name: 'IriMar Saúde',
+        type: 'builtin',
+        color: '#6B2137',
+        regime: 'PJ / NF',
+        prazoDias: 30,
+        hidden: false
+      },
+      {
+        id: 'hpSaude',
+        name: 'HP Saúde',
+        type: 'builtin',
+        color: '#0F766E',
+        regime: 'Sócia / SCP',
+        prazoDias: 60,
+        hidden: false
+      },
+      {
+        id: 'online',
+        name: 'Online / Pix PJ',
+        type: 'builtin',
+        color: '#0369A1',
+        regime: 'NF PJ',
+        prazoDias: 0,
+        hidden: false
+      }
     ];
 
     const CUSTOM_COMPANY_COLORS = [
@@ -87,12 +128,15 @@
       { label: 'Grafite', value: '#334155' }
     ];
 
+    // Configurações padrão da Dra. Júlia Sirtoli
     const DEFAULT_SETTINGS = {
       irImarFixoMensal: 1000,
       irImarParticular: 126,
       irImarUnimed: 75,
       irImarImpostoPct: 6,
-      irImarProcedimentos: [{ id: 'lavagem-otologica', name: 'Lavagem Otológica', value: 80 }],
+      irImarProcedimentos: [
+        { id: 'lavagem-otologica', name: 'Lavagem Otológica', value: 80 }
+      ],
       hpPlantao12h: 1100,
       hpPlantao8h: 900,
       hpPlantao4h: 450,
@@ -101,104 +145,16 @@
       onlineImpostoPct: 6
     };
 
-    const INITIAL_HP_PERFORMANCE = [
-      // JULHO/2026
-      { id: 'hp-2026-07-03', date: '2026-07-03', unit: 'Paranaguá', shiftType: 'Diurno 12h', hours: 12, shiftValue: 1100, totalPatients: 20, returns: 0, particulars: 0, avgPeakMin: 18, notes: '' },
-      { id: 'hp-2026-07-05', date: '2026-07-05', unit: 'Paranaguá', shiftType: 'Diurno 12h', hours: 12, shiftValue: 1100, totalPatients: 25, returns: 0, particulars: 0, avgPeakMin: 16, notes: '' },
-      { id: 'hp-2026-07-06', date: '2026-07-06', unit: 'Paranaguá', shiftType: 'Noturno 12h', hours: 12, shiftValue: 1100, totalPatients: 18, returns: 0, particulars: 0, avgPeakMin: 17, notes: 'Virada 06-07/07' },
-      { id: 'hp-2026-07-13', date: '2026-07-13', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 18, returns: 1, particulars: 0, avgPeakMin: 16, notes: '' },
-      { id: 'hp-2026-07-14', date: '2026-07-14', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 2, returns: 1, particulars: 1, avgPeakMin: 20, notes: '' },
-      { id: 'hp-2026-07-15', date: '2026-07-15', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 11, returns: 0, particulars: 0, avgPeakMin: 21, notes: '' },
-      { id: 'hp-2026-07-16', date: '2026-07-16', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 2, particulars: 0, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-07-17', date: '2026-07-17', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 12, returns: 0, particulars: 0, avgPeakMin: 22, notes: '' },
-      { id: 'hp-2026-07-21', date: '2026-07-21', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 15, returns: 0, particulars: 2, avgPeakMin: 17, notes: '' },
-      { id: 'hp-2026-07-22', date: '2026-07-22', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 17, returns: 0, particulars: 3, avgPeakMin: 16, notes: '' },
-      { id: 'hp-2026-07-23', date: '2026-07-23', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 11, returns: 3, particulars: 0, avgPeakMin: 20, notes: '' },
-      { id: 'hp-2026-07-24-d', date: '2026-07-24', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 12, returns: 2, particulars: 2, avgPeakMin: 19, notes: '1 cancelamento ignorado' },
-      { id: 'hp-2026-07-24-n', date: '2026-07-24', unit: 'Paranaguá', shiftType: 'Noturno 12h', hours: 12, shiftValue: 1100, totalPatients: 18, returns: 0, particulars: 0, avgPeakMin: 16, notes: 'Virada 24-25/07' },
-      { id: 'hp-2026-07-27', date: '2026-07-27', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 8, returns: 2, particulars: 0, avgPeakMin: 21, notes: '' },
-      { id: 'hp-2026-07-28', date: '2026-07-28', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 11, returns: 1, particulars: 0, avgPeakMin: 18, notes: '1 linha TESTE ignorada' },
-      { id: 'hp-2026-07-29', date: '2026-07-29', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 7, returns: 0, particulars: 0, avgPeakMin: 24, notes: '' },
-      { id: 'hp-2026-07-30', date: '2026-07-30', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 13, returns: 3, particulars: 0, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-07-31', date: '2026-07-31', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 7, returns: 1, particulars: 0, avgPeakMin: 23, notes: '' },
-      // AGOSTO/2026
-      { id: 'hp-2026-08-03', date: '2026-08-03', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 12, returns: 0, particulars: 0, avgPeakMin: 18, notes: '1 duplicidade ignorada' },
-      { id: 'hp-2026-08-04', date: '2026-08-04', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 9, returns: 2, particulars: 0, avgPeakMin: 24, notes: '' },
-      { id: 'hp-2026-08-05', date: '2026-08-05', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 16, returns: 2, particulars: 2, avgPeakMin: 18, notes: '' },
-      { id: 'hp-2026-08-06', date: '2026-08-06', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 7, returns: 1, particulars: 1, avgPeakMin: 22, notes: '' },
-      { id: 'hp-2026-08-07', date: '2026-08-07', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 13, returns: 3, particulars: 0, avgPeakMin: 20, notes: '' },
-      { id: 'hp-2026-08-10', date: '2026-08-10', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 14, returns: 2, particulars: 0, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-08-11', date: '2026-08-11', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 17, returns: 2, particulars: 0, avgPeakMin: 17, notes: '' },
-      { id: 'hp-2026-08-12', date: '2026-08-12', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 6, returns: 1, particulars: 0, avgPeakMin: 26, notes: '' },
-      { id: 'hp-2026-08-13', date: '2026-08-13', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 8, returns: 1, particulars: 0, avgPeakMin: 20, notes: '' },
-      { id: 'hp-2026-08-14', date: '2026-08-14', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 13, returns: 1, particulars: 2, avgPeakMin: 17, notes: '' },
-      { id: 'hp-2026-08-31', date: '2026-08-31', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 17, returns: 3, particulars: 0, avgPeakMin: 18, notes: '' },
-      // SETEMBRO/2026
-      { id: 'hp-2026-09-01', date: '2026-09-01', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 11, returns: 1, particulars: 1, avgPeakMin: 20, notes: '' },
-      { id: 'hp-2026-09-02', date: '2026-09-02', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 1, particulars: 2, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-09-03', date: '2026-09-03', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 14, returns: 2, particulars: 2, avgPeakMin: 18, notes: '' },
-      { id: 'hp-2026-09-04', date: '2026-09-04', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 0, particulars: 0, avgPeakMin: 21, notes: '' },
-      { id: 'hp-2026-09-09', date: '2026-09-09', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 11, returns: 1, particulars: 1, avgPeakMin: 22, notes: '' },
-      { id: 'hp-2026-09-10', date: '2026-09-10', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 15, returns: 3, particulars: 0, avgPeakMin: 17, notes: '' },
-      { id: 'hp-2026-09-11', date: '2026-09-11', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 13, returns: 0, particulars: 1, avgPeakMin: 18, notes: '1 cancelamento ignorado' },
-      { id: 'hp-2026-09-14', date: '2026-09-14', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 9, returns: 0, particulars: 1, avgPeakMin: 22, notes: '' },
-      { id: 'hp-2026-09-15', date: '2026-09-15', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 8, returns: 1, particulars: 3, avgPeakMin: 24, notes: '' },
-      { id: 'hp-2026-09-16', date: '2026-09-16', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 3, particulars: 0, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-09-17', date: '2026-09-17', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 15, returns: 3, particulars: 0, avgPeakMin: 18, notes: '' },
-      { id: 'hp-2026-09-18', date: '2026-09-18', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 9, returns: 1, particulars: 0, avgPeakMin: 22, notes: '' },
-      { id: 'hp-2026-09-21', date: '2026-09-21', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 21, returns: 3, particulars: 2, avgPeakMin: 14, notes: 'Pico intenso dentro da meta' },
-      { id: 'hp-2026-09-22', date: '2026-09-22', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 7, returns: 1, particulars: 2, avgPeakMin: 25, notes: '' },
-      { id: 'hp-2026-09-23', date: '2026-09-23', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 12, returns: 2, particulars: 1, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-09-24', date: '2026-09-24', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 14, returns: 1, particulars: 0, avgPeakMin: 17, notes: '' },
-      { id: 'hp-2026-09-25', date: '2026-09-25', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 16, returns: 2, particulars: 0, avgPeakMin: 18, notes: '' },
-      { id: 'hp-2026-09-28', date: '2026-09-28', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 5, returns: 0, particulars: 0, avgPeakMin: 24, notes: '' },
-      { id: 'hp-2026-09-30', date: '2026-09-30', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 17, returns: 3, particulars: 1, avgPeakMin: 17, notes: '' },
-      // OUTUBRO/2026
-      { id: 'hp-2026-10-01', date: '2026-10-01', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 19, returns: 5, particulars: 0, avgPeakMin: 15, notes: '' },
-      { id: 'hp-2026-10-02', date: '2026-10-02', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 14, returns: 2, particulars: 2, avgPeakMin: 18, notes: '' },
-      { id: 'hp-2026-10-05', date: '2026-10-05', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 8, returns: 1, particulars: 0, avgPeakMin: 22, notes: '' },
-      { id: 'hp-2026-10-06', date: '2026-10-06', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 13, returns: 3, particulars: 0, avgPeakMin: 20, notes: '' },
-      { id: 'hp-2026-10-07', date: '2026-10-07', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 11, returns: 1, particulars: 0, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-10-08', date: '2026-10-08', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 7, returns: 1, particulars: 2, avgPeakMin: 21, notes: '' },
-      { id: 'hp-2026-10-09', date: '2026-10-09', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 6, returns: 0, particulars: 0, avgPeakMin: 24, notes: '' },
-      { id: 'hp-2026-10-13', date: '2026-10-13', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 8, returns: 1, particulars: 0, avgPeakMin: 17, notes: '' },
-      { id: 'hp-2026-10-14', date: '2026-10-14', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 14, returns: 1, particulars: 3, avgPeakMin: 14, notes: '' },
-      { id: 'hp-2026-10-15', date: '2026-10-15', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 0, particulars: 1, avgPeakMin: 22, notes: '' },
-      { id: 'hp-2026-10-16', date: '2026-10-16', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 18, returns: 3, particulars: 1, avgPeakMin: 15, notes: '' },
-      { id: 'hp-2026-10-17', date: '2026-10-17', unit: 'Paranaguá', shiftType: 'Noturno 12h', hours: 12, shiftValue: 1100, totalPatients: 14, returns: 0, particulars: 0, avgPeakMin: 17, notes: 'Virada 17-18/10' },
-      { id: 'hp-2026-10-19', date: '2026-10-19', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 21, returns: 1, particulars: 0, avgPeakMin: 14, notes: '' },
-      { id: 'hp-2026-10-20', date: '2026-10-20', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 13, returns: 1, particulars: 0, avgPeakMin: 18, notes: '' },
-      { id: 'hp-2026-10-21', date: '2026-10-21', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 12, returns: 1, particulars: 0, avgPeakMin: 20, notes: '' },
-      { id: 'hp-2026-10-22', date: '2026-10-22', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 7, returns: 0, particulars: 0, avgPeakMin: 26, notes: '' },
-      { id: 'hp-2026-10-23', date: '2026-10-23', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 15, returns: 1, particulars: 0, avgPeakMin: 17, notes: '' },
-      { id: 'hp-2026-10-26', date: '2026-10-26', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 15, returns: 3, particulars: 2, avgPeakMin: 16, notes: '' },
-      { id: 'hp-2026-10-27', date: '2026-10-27', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 8, returns: 1, particulars: 0, avgPeakMin: 23, notes: '' },
-      { id: 'hp-2026-10-28', date: '2026-10-28', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 8, returns: 0, particulars: 0, avgPeakMin: 21, notes: '' },
-      { id: 'hp-2026-10-29', date: '2026-10-29', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 3, particulars: 0, avgPeakMin: 20, notes: '' },
-      { id: 'hp-2026-10-30', date: '2026-10-30', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 1, particulars: 0, avgPeakMin: 22, notes: '' },
-      // NOVEMBRO/2026
-      { id: 'hp-2026-11-05', date: '2026-11-05', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 8, returns: 1, particulars: 0, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-11-06', date: '2026-11-06', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 12, returns: 0, particulars: 0, avgPeakMin: 21, notes: '' },
-      { id: 'hp-2026-11-12', date: '2026-11-12', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 3, particulars: 0, avgPeakMin: 23, notes: '' },
-      { id: 'hp-2026-11-13', date: '2026-11-13', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 13, returns: 0, particulars: 1, avgPeakMin: 18, notes: '' },
-      { id: 'hp-2026-11-19', date: '2026-11-19', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 11, returns: 2, particulars: 0, avgPeakMin: 20, notes: '' },
-      { id: 'hp-2026-11-20', date: '2026-11-20', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 7, returns: 0, particulars: 2, avgPeakMin: 22, notes: '' },
-      { id: 'hp-2026-11-21', date: '2026-11-21', unit: 'Praia de Leste', shiftType: 'Diurno 4h', hours: 4, shiftValue: 450, totalPatients: 8, returns: 1, particulars: 0, avgPeakMin: 18, notes: 'Plantão de 4h (R$ 450)' },
-      { id: 'hp-2026-11-26', date: '2026-11-26', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 0, particulars: 0, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-11-27', date: '2026-11-27', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 0, particulars: 1, avgPeakMin: 21, notes: '' },
-      // DEZEMBRO/2026
-      { id: 'hp-2026-12-03', date: '2026-12-03', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 0, particulars: 0, avgPeakMin: 19, notes: '' },
-      { id: 'hp-2026-12-04', date: '2026-12-04', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 9, returns: 0, particulars: 1, avgPeakMin: 26, notes: '' },
-      { id: 'hp-2026-12-10', date: '2026-12-10', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 12, returns: 3, particulars: 1, avgPeakMin: 16, notes: '' },
-      { id: 'hp-2026-12-11', date: '2026-12-11', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 10, returns: 2, particulars: 1, avgPeakMin: 25, notes: '' },
-      { id: 'hp-2026-12-17', date: '2026-12-17', unit: 'Praia de Leste', shiftType: 'Diurno 8h', hours: 8, shiftValue: 900, totalPatients: 23, returns: 3, particulars: 2, avgPeakMin: 15, notes: 'Salto da temporada (12 pac. 16h–19h20)' },
-      { id: 'hp-2026-12-18', date: '2026-12-18', unit: 'Praia de Leste', shiftType: 'Diurno 12h', hours: 12, shiftValue: 1100, totalPatients: 11, returns: 0, particulars: 0, avgPeakMin: 20, notes: 'Início plantões 12h (VMSOFT TESTE ignorado)' }
-    ];
+    // Plantões históricos da HP removidos conforme solicitado
+    const INITIAL_HP_PERFORMANCE = [];
 
     // ==================== FUNÇÕES UTILITÁRIAS ====================
     const getTodayStr = () => {
       const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     };
 
     const formatDateBR = (isoDate) => {
@@ -213,11 +169,15 @@
       return `${m}/${y}`;
     };
 
-    const formatCurrency = (val) => (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const formatCurrency = (val) => {
+      const num = Number(val) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
 
     const getDefaultHoursForIrImar = (dateStr) => {
       if (!dateStr) return 8;
-      return new Date(`${dateStr}T12:00:00`).getDay() === 6 ? 4 : 8;
+      const d = new Date(`${dateStr}T12:00:00`);
+      return d.getDay() === 6 ? 4 : 8;
     };
 
     const calcDueDateFromCompetence = (competenceMonth, delayDays = 30) => {
@@ -226,522 +186,326 @@
       if (Number.isNaN(y) || Number.isNaN(m)) return getTodayStr();
       const endOfMonth = new Date(y, m, 0);
       endOfMonth.setDate(endOfMonth.getDate() + (Number(delayDays) || 0));
-      return `${endOfMonth.getFullYear()}-${String(endOfMonth.getMonth() + 1).padStart(2, '0')}-${String(endOfMonth.getDate()).padStart(2, '0')}`;
+      const yy = endOfMonth.getFullYear();
+      const mm = String(endOfMonth.getMonth() + 1).padStart(2, '0');
+      const dd = String(endOfMonth.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    };
+
+    // Carrega Tesseract.js sob demanda para OCR 100% local no navegador
+    const loadTesseractScript = () => {
+      return new Promise((resolve, reject) => {
+        if (window.Tesseract) {
+          resolve(window.Tesseract);
+          return;
+        }
+        const existing = document.getElementById('tesseract-cdn-script');
+        if (existing) {
+          existing.addEventListener('load', () => resolve(window.Tesseract));
+          existing.addEventListener('error', reject);
+          return;
+        }
+        const script = document.createElement('script');
+        script.id = 'tesseract-cdn-script';
+        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        script.async = true;
+        script.onload = () => resolve(window.Tesseract);
+        script.onerror = reject;
+        document.body.appendChild(script);
+      });
+    };
+
+    // Pré-processamento suave + fatiamento vertical para prints grandes da IriMar
+    const sliceImageForOCR = (file) => {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            const targetWidth = Math.min(1800, Math.max(1400, img.width * 1.5));
+            const scale = targetWidth / img.width;
+            const scaledHeight = Math.round(img.height * scale);
+
+            const fullCanvas = document.createElement('canvas');
+            fullCanvas.width = Math.round(targetWidth);
+            fullCanvas.height = scaledHeight;
+            const ctx = fullCanvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, fullCanvas.width, fullCanvas.height);
+            ctx.drawImage(img, 0, 0, fullCanvas.width, fullCanvas.height);
+
+            const imgData = ctx.getImageData(0, 0, fullCanvas.width, fullCanvas.height);
+            const data = imgData.data;
+            for (let i = 0; i < data.length; i += 4) {
+              const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+              const contrast = Math.min(255, Math.max(0, (gray - 128) * 1.18 + 128));
+              data[i] = contrast;
+              data[i + 1] = contrast;
+              data[i + 2] = contrast;
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            const maxSliceH = 1400;
+            const overlap = 220;
+            const slices = [];
+
+            if (scaledHeight <= maxSliceH + 150) {
+              slices.push(fullCanvas.toDataURL('image/png'));
+            } else {
+              let y = 0;
+              while (y < scaledHeight) {
+                const sliceH = Math.min(maxSliceH, scaledHeight - y);
+                const sliceCanvas = document.createElement('canvas');
+                sliceCanvas.width = fullCanvas.width;
+                sliceCanvas.height = sliceH;
+                const sCtx = sliceCanvas.getContext('2d');
+                sCtx.drawImage(fullCanvas, 0, y, fullCanvas.width, sliceH, 0, 0, fullCanvas.width, sliceH);
+                slices.push(sliceCanvas.toDataURL('image/png'));
+                if (y + sliceH >= scaledHeight) break;
+                y += maxSliceH - overlap;
+              }
+            }
+            URL.revokeObjectURL(url);
+            resolve(slices);
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
+      });
+    };
+
+    // Interpreta o texto extraído da agenda IriMar
+    const parseIrImarOCRText = (rawText) => {
+      const text = rawText || '';
+      let detectedDate = null;
+
+      const dateMatch = text.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (dateMatch) {
+        const [, dd, mm, yyyy] = dateMatch;
+        if (Number(dd) >= 1 && Number(dd) <= 31 && Number(mm) >= 1 && Number(mm) <= 12) {
+          detectedDate = `${yyyy}-${mm}-${dd}`;
+        }
+      }
+
+      const lines = text
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const items = [];
+      const timeRegex = /^(\d{2}:\d{2})\b/;
+      const untilRegex = /^at[ée]\s*\d{2}:\d{2}/i;
+
+      let currentBlock = null;
+
+      const flushBlock = () => {
+        if (!currentBlock) return;
+        const joined = currentBlock.lines.join(' ');
+        const norm = joined
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+
+        const isCanceled = /cancelad|faltou|desmarcad/.test(norm);
+        const isRetorno = /retorn|retom|ret0rn|reconsult/.test(norm);
+        const isUnimed = /unimed|convenio|plano/.test(norm);
+        const isParticular = /particular|part\b/.test(norm);
+
+        let type = 'ignorar';
+        if (!isCanceled) {
+          if (isRetorno) type = 'retorno';
+          else if (isUnimed) type = 'unimed';
+          else if (isParticular) type = 'particular';
+          else if (/atendid|consulta|rotina/.test(norm)) type = 'particular';
+        }
+
+        const candidateName =
+          currentBlock.lines
+            .map((l) =>
+              l
+                .replace(/^\d{2}:\d{2}\s*/, '')
+                .replace(/at[ée]\s*\d{2}:\d{2}/gi, '')
+                .replace(/\b(atendida|cancelada|faltou|particular|unimed|consulta de rotina|retorno)\b/gi, '')
+                .replace(/[·•|_-]+/g, ' ')
+                .trim()
+            )
+            .find((l) => l.length >= 5 && /[A-Za-zÀ-ÿ]{3,}/.test(l)) || `Horário ${currentBlock.time}`;
+
+        items.push({
+          id: `ocr-${currentBlock.time}-${items.length}`,
+          time: currentBlock.time,
+          patient: candidateName.slice(0, 42),
+          type,
+          raw: joined.slice(0, 120)
+        });
+        currentBlock = null;
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (untilRegex.test(line)) {
+          if (currentBlock) currentBlock.lines.push(line);
+          continue;
+        }
+        const m = line.match(timeRegex);
+        if (m) {
+          const timeVal = m[1];
+          if (currentBlock && currentBlock.lines.length === 1 && line.length <= 10) {
+            currentBlock.lines.push(line);
+            continue;
+          }
+          flushBlock();
+          currentBlock = { time: timeVal, lines: [line] };
+        } else if (currentBlock) {
+          currentBlock.lines.push(line);
+        }
+      }
+      flushBlock();
+
+      const uniqueMap = new Map();
+      items.forEach((it) => {
+        if (!uniqueMap.has(it.time)) {
+          uniqueMap.set(it.time, it);
+        }
+      });
+
+      return {
+        detectedDate,
+        items: Array.from(uniqueMap.values())
+      };
     };
 
     // ==================== COMPONENTE PRINCIPAL ====================
     function App() {
       const [records, setRecords] = useState(() => {
-        try { const s = localStorage.getItem(STORAGE_KEYS.RECORDS); return s ? JSON.parse(s).filter((r) => !r.isSample) : []; } catch { return []; }
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.RECORDS);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+              return parsed.filter((r) => !r.isSample);
+            }
+          }
+          return [];
+        } catch {
+          return [];
+        }
       });
-      const [settings, setSettings] = useState(() => {
-        try { const s = localStorage.getItem(STORAGE_KEYS.SETTINGS); return s ? { ...DEFAULT_SETTINGS, ...JSON.parse(s) } : DEFAULT_SETTINGS; } catch { return DEFAULT_SETTINGS; }
-      });
-      const [hpPerformance, setHpPerformance] = useState(() => {
-        try { const s = localStorage.getItem(STORAGE_KEYS.HP_PERF); return s ? JSON.parse(s) : INITIAL_HP_PERFORMANCE; } catch { return INITIAL_HP_PERFORMANCE; }
-      });
-      const [companies, setCompanies] = useState(() => {
-        try { const s = localStorage.getItem(STORAGE_KEYS.COMPANIES); const p = s ? JSON.parse(s) : null; return Array.isArray(p) && p.length ? p : DEFAULT_COMPANIES; } catch { return DEFAULT_COMPANIES; }
-      });
-      const [payments, setPayments] = useState(() => {
-        try { const s = localStorage.getItem(STORAGE_KEYS.PAYMENTS); return s ? JSON.parse(s) : []; } catch { return []; }
-      });
-      const [sheetsUrl, setSheetsUrl] = useState(() => {
-        try { return localStorage.getItem(STORAGE_KEYS.SHEETS_URL) || DEFAULT_SHEETS_URL; } catch { return DEFAULT_SHEETS_URL; }
-      });
-      const [syncingSheets, setSyncingSheets] = useState(false);
 
-      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records)); } catch {} }, [records]);
-      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch {} }, [settings]);
-      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.HP_PERF, JSON.stringify(hpPerformance)); } catch {} }, [hpPerformance]);
-      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(companies)); } catch {} }, [companies]);
-      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(payments)); } catch {} }, [payments]);
-      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.SHEETS_URL, sheetsUrl); } catch {} }, [sheetsUrl]);
+      const [settings, setSettings] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          if (saved) {
+            return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+          }
+          return DEFAULT_SETTINGS;
+        } catch {
+          return DEFAULT_SETTINGS;
+        }
+      });
+
+      const [hpPerformance, setHpPerformance] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.HP_PERF);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
+          }
+          return INITIAL_HP_PERFORMANCE;
+        } catch {
+          return INITIAL_HP_PERFORMANCE;
+        }
+      });
+
+      const [companies, setCompanies] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.COMPANIES);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+          return DEFAULT_COMPANIES;
+        } catch {
+          return DEFAULT_COMPANIES;
+        }
+      });
+
+      const [payments, setPayments] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            return Array.isArray(parsed) ? parsed : [];
+          }
+          return [];
+        } catch {
+          return [];
+        }
+      });
+
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records)); } catch {}
+      }, [records]);
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch {}
+      }, [settings]);
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEYS.HP_PERF, JSON.stringify(hpPerformance)); } catch {}
+      }, [hpPerformance]);
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(companies)); } catch {}
+      }, [companies]);
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(payments)); } catch {}
+      }, [payments]);
 
       const [activeTab, setActiveTab] = useState('dashboard');
       const [selectedMonth, setSelectedMonth] = useState(() => getTodayStr().slice(0, 7));
       const [dashboardPeriod, setDashboardPeriod] = useState('month');
       const [historyFilter, setHistoryFilter] = useState('todos');
       const [toast, setToast] = useState(null);
-      const toastTimerRef = useRef(null);
+      const [sheetsSyncing, setSheetsSyncing] = useState(false);
 
-      const showToast = (msg, type = 'success') => {
-        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-        setToast({ msg, type });
-        toastTimerRef.current = setTimeout(() => setToast(null), 3500);
-      };
-
-      // ==================== SINCRONIZAÇÃO COM GOOGLE SHEETS ====================
       const handleSaveToSheets = async () => {
-        if (!sheetsUrl) {
-          showToast('Configure o URL do Google Apps Script primeiro.', 'error');
-          return;
-        }
-        setSyncingSheets(true);
+        setSheetsSyncing(true);
         try {
-          const payload = { action: 'save', records, settings, hpPerformance, payments, companies, updatedAt: new Date().toISOString() };
-          await fetch(sheetsUrl, {
+          const payload = { records, settings, hpPerformance, payments, companies };
+          await fetch(DEFAULT_SHEETS_URL, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
-          showToast('Dados enviados para a sua planilha Google Sheets!', 'success');
+          showToast('Dados enviados para a sua planilha do Google Sheets!', 'success');
         } catch {
-          showToast('Erro ao salvar no Google Sheets. Verifique sua conexão.', 'error');
+          showToast('Não foi possível conectar ao Google Sheets agora. Use o Baixar Backup.', 'error');
         } finally {
-          setSyncingSheets(false);
+          setSheetsSyncing(false);
         }
       };
 
       const handleLoadFromSheets = async () => {
-        if (!sheetsUrl) {
-          showToast('Configure o URL do Google Apps Script primeiro.', 'error');
-          return;
-        }
-        setSyncingSheets(true);
+        setSheetsSyncing(true);
         try {
-          const res = await fetch(`${sheetsUrl}?action=load`);
-          const data = await res.json();
-          if (data && data.records) setRecords(data.records);
-          if (data && data.settings) setSettings({ ...DEFAULT_SETTINGS, ...data.settings });
-          if (data && data.hpPerformance) setHpPerformance(data.hpPerformance);
-          if (data && data.payments) setPayments(data.payments);
-          if (data && data.companies && data.companies.length) setCompanies(data.companies);
-          showToast('Dados carregados da sua planilha Google Sheets!', 'success');
+          const res = await fetch(`${DEFAULT_SHEETS_URL}?t=${Date.now()}`);
+          const json = await res.json();
+          if (json && json.ok && json.data) {
+            const d = json.data;
+            if (Array.isArray(d.records)) setRecords(d.records);
+            if (d.settings && typeof d.settings === 'object') setSettings({ ...DEFAULT_SETTINGS, ...d.settings });
+            if (Array.isArray(d.hpPerformance)) setHpPerformance(d.hpPerformance);
+            if (Array.isArray(d.payments)) setPayments(d.payments);
+            if (Array.isArray(d.companies) && d.companies.length > 0) setCompanies(d.companies);
+            showToast('Dados carregados do Google Sheets com sucesso!', 'success');
+          } else {
+            showToast('A planilha ainda está vazia ou sem acesso.', 'info');
+          }
         } catch {
-          showToast('Não foi possível ler do Sheets. Confira se o Web App está como "Qualquer pessoa".', 'error');
-        } finally {
-          setSyncingSheets(false);
-        }
-      };
-
-      const selectedYear = (selectedMonth || getTodayStr().slice(0, 7)).slice(0, 4);
-      const handleShiftYear = (delta) => {
-        const curY = Number(selectedYear) || new Date().getFullYear();
-        const curM = (selectedMonth || getTodayStr().slice(0, 7)).slice(5, 7) || '01';
-        setSelectedMonth(`${curY + delta}-${curM}`);
-      };
-
-      // Estados do formulário
-      const [editingId, setEditingId] = useState(null);
-      const [formClinic, setFormClinic] = useState('irImar');
-      const [formDate, setFormDate] = useState(() => getTodayStr());
-      const [formHours, setFormHours] = useState(() => getDefaultHoursForIrImar(getTodayStr()));
-      const [formParticulares, setFormParticulares] = useState(0);
-      const [formUnimed, setFormUnimed] = useState(0);
-      const [formRetornos, setFormRetornos] = useState(0);
-      const [formProcedimentos, setFormProcedimentos] = useState({});
-      const [formHpUnit, setFormHpUnit] = useState('Praia de Leste');
-      const [formHpType, setFormHpType] = useState('12h');
-      const [formHpCustomVal, setFormHpCustomVal] = useState('');
-      const [formOnlineQtd, setFormOnlineQtd] = useState(1);
-      const [formOnlineCustomTotal, setFormOnlineCustomTotal] = useState('');
-      const [formCustomQtd, setFormCustomQtd] = useState(1);
-      const [formCustomValue, setFormCustomValue] = useState('');
-      const [formNotes, setFormNotes] = useState('');
-      const [formSpecialBonusPct, setFormSpecialBonusPct] = useState(0);
-      const [formSpecialLabel, setFormSpecialLabel] = useState('');
-      const [mergeSameDayMode, setMergeSameDayMode] = useState('merge');
-
-      // Estados de backup, pagamentos, rendimento e config
-      const backupInputRef = useRef(null);
-      const [perfSubTab, setPerfSubTab] = useState('comparacao');
-      const [hpMonthFilter, setHpMonthFilter] = useState('todos');
-      const [hpUnitFilter, setHpUnitFilter] = useState('todas');
-      const [simOnlinePatients, setSimOnlinePatients] = useState(6);
-      const [compOnlineMinPerConsult, setCompOnlineMinPerConsult] = useState(45);
-      const [compSwapSource, setCompSwapSource] = useState('hp12');
-      const [simSlotMin, setSimSlotMin] = useState(45);
-      const [simOccupancyPct, setSimOccupancyPct] = useState(80);
-      const [simParticularPct, setSimParticularPct] = useState(50);
-      const [simReturnPct, setSimReturnPct] = useState(20);
-      const [simShiftHours, setSimShiftHours] = useState(8);
-
-      const [newProcName, setNewProcName] = useState('');
-      const [newProcVal, setNewProcVal] = useState('');
-      const [showClearModal, setShowClearModal] = useState(false);
-      const [clearScope, setClearScope] = useState('all');
-
-      const [editingPaymentId, setEditingPaymentId] = useState(null);
-      const [payCompetence, setPayCompetence] = useState(() => getTodayStr().slice(0, 7));
-      const [paySource, setPaySource] = useState('IriMar Saúde');
-      const [payRegime, setPayRegime] = useState('PJ / NF');
-      const [payExpected, setPayExpected] = useState('');
-      const [payReceived, setPayReceived] = useState('0');
-      const [payDelayDays, setPayDelayDays] = useState(30);
-      const [payDueDate, setPayDueDate] = useState(() => calcDueDateFromCompetence(getTodayStr().slice(0, 7), 30));
-      const [payPaidDate, setPayPaidDate] = useState('');
-      const [payNotes, setPayNotes] = useState('');
-      const [payStatusFilter, setPayStatusFilter] = useState('todos');
-
-      const getCompanyMeta = (clinicId, record = null) => {
-        const found = companies.find((c) => c.id === clinicId);
-        if (found) return found;
-        return { id: clinicId, name: record?.clinicName || 'Empresa Arquivada', type: 'custom', color: record?.clinicColor || '#475569', regime: record?.clinicRegime || 'PJ / NF', model: record?.clinicModel || 'plantao', defaultValue: 0, taxPct: Number(record?.clinicTaxPct) || 0, hidden: true };
-      };
-
-      const handleClinicChange = (clinic) => {
-        setFormClinic(clinic);
-        setMergeSameDayMode(clinic === 'hpSaude' ? 'separate' : 'merge');
-        if (clinic === 'irImar') setFormHours(getDefaultHoursForIrImar(formDate));
-        else if (clinic === 'hpSaude') setFormHours(formHpType === '8h' ? 8 : formHpType === '4h' ? 4 : 12);
-        else if (clinic === 'online') setFormHours(1);
-        else {
-          const comp = companies.find((c) => c.id === clinic);
-          if (comp) { setFormHours(Number(comp.defaultHours) || 12); setFormCustomQtd(1); setFormCustomValue(String(comp.defaultValue ?? '')); }
-        }
-      };
-
-      const monthRecords = useMemo(() => records.filter((r) => String(r.date || '').startsWith(selectedMonth)).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))), [records, selectedMonth]);
-
-      const enrichedMonthRecords = useMemo(() => monthRecords.map((r) => {
-        const bonusPct = Number(r.specialBonusPct) || 0;
-        const mult = 1 + bonusPct / 100;
-        const horas = Number(r.hours) || 0;
-        if (r.clinic === 'irImar') {
-          const partVal = (Number(r.particulares) || 0) * (Number(settings.irImarParticular) || 0);
-          const uniVal = (Number(r.unimed) || 0) * (Number(settings.irImarUnimed) || 0);
-          let procVal = 0;
-          if (r.procedimentos) Object.entries(r.procedimentos).forEach(([pid, q]) => { const p = (settings.irImarProcedimentos || []).find((x) => x.id === pid); procVal += (Number(q) || 0) * (Number(p?.value) || 0); });
-          const baseBruto = partVal + uniVal + procVal;
-          const brutoTotal = baseBruto * mult;
-          const liquidoTotal = brutoTotal * (1 - (Number(settings.irImarImpostoPct) || 0) / 100);
-          return { ...r, baseBruto, bonusPct, prodBruta: brutoTotal, brutoTotal, liquidoTotal, rHoraLiquido: horas > 0 ? liquidoTotal / horas : 0, totalAtendimentos: (Number(r.particulares) || 0) + (Number(r.unimed) || 0) + (Number(r.retornos) || 0) };
-        }
-        if (r.clinic === 'hpSaude') {
-          const def = r.hpType === '8h' ? Number(settings.hpPlantao8h) || 900 : r.hpType === '4h' ? Number(settings.hpPlantao4h) || 450 : Number(settings.hpPlantao12h) || 1100;
-          const baseBruto = r.valorBruto !== undefined && r.valorBruto !== '' ? Number(r.valorBruto) : def;
-          const brutoTotal = baseBruto * mult;
-          const liquidoTotal = brutoTotal * (1 - (Number(settings.hpImpostoPct) || 0) / 100);
-          return { ...r, baseBruto, bonusPct, prodBruta: brutoTotal, brutoTotal, liquidoTotal, rHoraLiquido: horas > 0 ? liquidoTotal / horas : 0, totalAtendimentos: 0 };
-        }
-        if (r.clinic === 'online') {
-          const def = (Number(r.onlineQtd) || 0) * (Number(settings.onlineConsulta) || 180);
-          const baseBruto = r.valorBruto !== undefined && r.valorBruto !== '' ? Number(r.valorBruto) : def;
-          const brutoTotal = baseBruto * mult;
-          const liquidoTotal = brutoTotal * (1 - (Number(settings.onlineImpostoPct) || 0) / 100);
-          return { ...r, baseBruto, bonusPct, prodBruta: brutoTotal, brutoTotal, liquidoTotal, rHoraLiquido: horas > 0 ? liquidoTotal / horas : 0, totalAtendimentos: Number(r.onlineQtd) || 0 };
-        }
-        const cm = getCompanyMeta(r.clinic, r);
-        const baseBruto = Number(r.valorBruto) || 0;
-        const brutoTotal = baseBruto * mult;
-        const taxPct = r.clinicTaxPct !== undefined && r.clinicTaxPct !== '' ? Number(r.clinicTaxPct) : Number(cm.taxPct) || 0;
-        const liquidoTotal = brutoTotal * (1 - taxPct / 100);
-        return { ...r, baseBruto, bonusPct, prodBruta: brutoTotal, brutoTotal, liquidoTotal, rHoraLiquido: horas > 0 ? liquidoTotal / horas : 0, totalAtendimentos: Number(r.customQtd) || 0 };
-      }), [monthRecords, settings, companies]);
-
-      const metrics = useMemo(() => {
-        const init = () => ({ dias: 0, horas: 0, prodBruta: 0, fixoMensal: 0, bruto: 0, liquido: 0, rHoraLiquido: 0, partQtd: 0, uniQtd: 0, retQtd: 0, totalAtendimentos: 0 });
-        const irImar = init(), hpSaude = init(), online = init();
-        enrichedMonthRecords.forEach((r) => {
-          if (r.clinic === 'irImar') { irImar.dias++; irImar.horas += Number(r.hours) || 0; irImar.prodBruta += r.prodBruta; irImar.partQtd += Number(r.particulares) || 0; irImar.uniQtd += Number(r.unimed) || 0; irImar.retQtd += Number(r.retornos) || 0; irImar.totalAtendimentos += r.totalAtendimentos; }
-          else if (r.clinic === 'hpSaude') { hpSaude.dias++; hpSaude.horas += Number(r.hours) || 0; hpSaude.bruto += r.brutoTotal; hpSaude.liquido += r.liquidoTotal; }
-          else if (r.clinic === 'online') { online.dias++; online.horas += Number(r.hours) || 0; online.bruto += r.brutoTotal; online.liquido += r.liquidoTotal; online.totalAtendimentos += Number(r.onlineQtd) || 0; }
-        });
-        const irTax = 1 - (Number(settings.irImarImpostoPct) || 0) / 100;
-        irImar.fixoMensal = irImar.dias > 0 ? Number(settings.irImarFixoMensal) || 0 : 0;
-        irImar.bruto = irImar.prodBruta + irImar.fixoMensal;
-        irImar.liquido = irImar.bruto * irTax;
-        irImar.rHoraLiquido = irImar.horas > 0 ? irImar.liquido / irImar.horas : 0;
-        hpSaude.rHoraLiquido = hpSaude.horas > 0 ? hpSaude.liquido / hpSaude.horas : 0;
-        online.rHoraLiquido = online.horas > 0 ? online.liquido / online.horas : 0;
-        const totalBruto = irImar.bruto + hpSaude.bruto + online.bruto;
-        const totalLiquido = irImar.liquido + hpSaude.liquido + online.liquido;
-        const totalHoras = irImar.horas + hpSaude.horas + online.horas;
-        const ranking = [
-          { name: 'IriMar Saúde', rHora: irImar.rHoraLiquido },
-          { name: 'HP Saúde', rHora: hpSaude.rHoraLiquido },
-          { name: 'Online / Pix', rHora: online.rHoraLiquido }
-        ].filter((x) => x.rHora > 0).sort((a, b) => b.rHora - a.rHora);
-        return { irImar, hpSaude, online, totalBruto, totalLiquido, totalHoras, totalTurnos: enrichedMonthRecords.length, mediaHoraGeral: totalHoras > 0 ? totalLiquido / totalHoras : 0, melhorVinculo: ranking[0] || null };
-      }, [enrichedMonthRecords, settings]);
-
-      const dashboardChartData = useMemo(() => [
-        { name: 'IriMar Saúde', Bruto: Number(metrics.irImar.bruto.toFixed(2)), Líquido: Number(metrics.irImar.liquido.toFixed(2)), rHora: Number(metrics.irImar.rHoraLiquido.toFixed(2)) },
-        { name: 'HP Saúde', Bruto: Number(metrics.hpSaude.bruto.toFixed(2)), Líquido: Number(metrics.hpSaude.liquido.toFixed(2)), rHora: Number(metrics.hpSaude.rHoraLiquido.toFixed(2)) },
-        { name: 'Online / Pix PJ', Bruto: Number(metrics.online.bruto.toFixed(2)), Líquido: Number(metrics.online.liquido.toFixed(2)), rHora: Number(metrics.online.rHoraLiquido.toFixed(2)) }
-      ], [metrics]);
-
-      const handleSubmitRecord = (e) => {
-        e.preventDefault();
-        const bonusPct = Math.max(0, Number(formSpecialBonusPct) || 0);
-        let payload = { id: editingId || `rec-${Date.now()}`, clinic: formClinic, date: formDate, hours: Number(formHours) || 0, specialBonusPct: bonusPct, specialLabel: bonusPct > 0 ? formSpecialLabel.trim() || 'Dia Especial' : '', notes: formNotes.trim() };
-        if (formClinic === 'irImar') payload = { ...payload, particulares: Number(formParticulares) || 0, unimed: Number(formUnimed) || 0, retornos: Number(formRetornos) || 0, procedimentos: { ...formProcedimentos } };
-        else if (formClinic === 'hpSaude') {
-          const def = formHpType === '8h' ? Number(settings.hpPlantao8h) || 900 : formHpType === '4h' ? Number(settings.hpPlantao4h) || 450 : Number(settings.hpPlantao12h) || 1100;
-          payload = { ...payload, unit: formHpUnit, hpType: formHpType, valorBruto: formHpCustomVal !== '' ? Number(formHpCustomVal) : def };
-        } else if (formClinic === 'online') {
-          const qtd = Number(formOnlineQtd) || 0;
-          payload = { ...payload, onlineQtd: qtd, valorBruto: formOnlineCustomTotal !== '' ? Number(formOnlineCustomTotal) : qtd * (Number(settings.onlineConsulta) || 180) };
-        }
-        if (editingId) { setRecords((prev) => prev.map((r) => (r.id === editingId ? payload : r))); showToast('Lançamento atualizado!'); }
-        else { setRecords((prev) => [payload, ...prev]); showToast('Dia registrado! Clique em "Salvar no Sheets" para sincronizar.'); }
-        if (formDate.slice(0, 7) !== selectedMonth) setSelectedMonth(formDate.slice(0, 7));
-        setEditingId(null); setFormParticulares(0); setFormUnimed(0); setFormRetornos(0); setFormProcedimentos({}); setFormHpCustomVal(''); setFormOnlineCustomTotal(''); setFormNotes(''); setFormSpecialBonusPct(0); setFormSpecialLabel('');
-      };
-
-      const handleDownloadBackupJSON = () => {
-        const blob = new Blob([JSON.stringify({ app: 'PlantãoMetrics', version: 1, exportedAt: new Date().toISOString(), records, settings, hpPerformance, payments, companies }, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `backup_plantaometrics_${getTodayStr()}.json`; a.click(); URL.revokeObjectURL(url);
-        showToast('Backup .json baixado!');
-      };
-
-      const handleRestoreBackupJSON = (file) => {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const p = JSON.parse(String(ev.target?.result || '{}'));
-            if (Array.isArray(p.records)) setRecords(p.records);
-            if (p.settings) setSettings({ ...DEFAULT_SETTINGS, ...p.settings });
-            if (Array.isArray(p.hpPerformance)) setHpPerformance(p.hpPerformance);
-            if (Array.isArray(p.payments)) setPayments(p.payments);
-            if (Array.isArray(p.companies) && p.companies.length) setCompanies(p.companies);
-            showToast('Backup restaurado com sucesso!');
-          } catch { showToast('Arquivo de backup inválido.', 'error'); }
-        };
-        reader.readAsText(file);
-      };
-
-      const filteredHistory = useMemo(() => historyFilter === 'todos' ? enrichedMonthRecords : enrichedMonthRecords.filter((r) => r.clinic === historyFilter), [enrichedMonthRecords, historyFilter]);
-
-      const filteredHpPerf = useMemo(() => hpPerformance.filter((p) => (hpMonthFilter === 'todos' || String(p.date || '').startsWith(hpMonthFilter)) && (hpUnitFilter === 'todas' || p.unit === hpUnitFilter)).sort((a, b) => String(b.date).localeCompare(String(a.date))), [hpPerformance, hpMonthFilter, hpUnitFilter]);
-      const hpMonthsAvailable = useMemo(() => Array.from(new Set(hpPerformance.map((p) => String(p.date || '').slice(0, 7)))).filter(Boolean).sort().reverse(), [hpPerformance]);
-
-      const enrichedPayments = useMemo(() => {
-        const today = getTodayStr();
-        return payments.map((p) => {
-          const expected = Number(p.expected) || 0, received = Number(p.received) || 0, pending = Math.max(0, expected - received);
-          const isPaid = expected > 0 && received >= expected - 0.01;
-          const isOverdue = !isPaid && p.dueDate && p.dueDate < today;
-          return { ...p, expected, received, pending, isPaid, isOverdue, status: isPaid ? 'pago' : isOverdue ? 'atrasado' : received > 0 ? 'parcial' : 'no_prazo' };
-        }).sort((a, b) => String(b.competence).localeCompare(String(a.competence)));
-      }, [payments]);
-
-      const navItems = [
-        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { id: 'lancar', label: editingId ? 'Editando Dia' : 'Lançar Dia', icon: PlusCircle },
-        { id: 'historico', label: 'Histórico', icon: History },
-        { id: 'pagamentos', label: 'Pagamentos', icon: Wallet },
-        { id: 'rendimento', label: 'Rendimento', icon: Activity },
-        { id: 'config', label: 'Configurações', icon: Settings }
-      ];
-
-      return (
-        <div className="min-h-screen bg-[#F4F7F6] text-slate-800 pb-20">
-          {toast && (
-            <div className={`no-print fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium border ${toast.type === 'error' ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-teal-700 text-white border-teal-800'}`}>
-              {toast.type === 'error' ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
-              <span>{toast.msg}</span>
-            </div>
-          )}
-
-          {/* CABEÇALHO */}
-          <header className="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-700 to-teal-500 flex items-center justify-center shadow-sm shrink-0">
-                  <Stethoscope className="w-5 h-5 text-white" strokeWidth={2.2} />
-                </div>
-                <div>
-                  <h1 className="text-lg sm:text-xl leading-none tracking-[0.04em] flex items-baseline">
-                    <span className="font-semibold text-slate-800">Plantão</span>
-                    <span className="font-light text-teal-600 ml-0.5">Metrics</span>
-                  </h1>
-                  <p className="text-[11px] font-medium text-slate-400 tracking-[0.06em] mt-1">Dra. Júlia Sirtoli • CRM-PR 65107</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 flex-wrap">
-                <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                  <Calendar className="w-4 h-4 text-teal-700" />
-                  <input type="month" value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)} className="bg-transparent text-xs sm:text-sm font-medium text-slate-700 focus:outline-none cursor-pointer" />
-                </div>
-
-                <button onClick={handleSaveToSheets} disabled={syncingSheets} className="inline-flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-xs font-medium px-3.5 py-2 rounded-xl transition cursor-pointer">
-                  {syncingSheets ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                  <span>Salvar no Sheets</span>
-                </button>
-
-                <button onClick={handleLoadFromSheets} disabled={syncingSheets} className="inline-flex items-center gap-1.5 bg-teal-50 hover:bg-teal-100 disabled:opacity-60 text-teal-800 border border-teal-200 text-xs font-medium px-3.5 py-2 rounded-xl transition cursor-pointer">
-                  <Download className="w-4 h-4" />
-                  <span>Carregar do Sheets</span>
-                </button>
-
-                <input ref={backupInputRef} type="file" accept=".json" className="hidden" onChange={(e) => { handleRestoreBackupJSON(e.target.files?.[0]); e.target.value = ''; }} />
-                <button onClick={handleDownloadBackupJSON} className="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-medium px-3 py-2 rounded-xl cursor-pointer">
-                  <Download className="w-4 h-4" /> Backup
-                </button>
-                <button onClick={() => backupInputRef.current?.click()} className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium px-3 py-2 rounded-xl cursor-pointer">
-                  <Upload className="w-4 h-4 text-teal-700" /> Restaurar
-                </button>
-              </div>
-            </div>
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto">
-              <nav className="flex items-center gap-1 -mb-px">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const active = activeTab === item.id;
-                  return (
-                    <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap cursor-pointer ${active ? 'border-teal-600 text-teal-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
-                      <Icon className="w-4 h-4" /><span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-          </header>
-
-          <main className="no-print max-w-7xl mx-auto px-4 sm:px-6 pt-6">
-            {/* DASHBOARD */}
-            {activeTab === 'dashboard' && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80"><span className="text-[11px] font-semibold uppercase text-slate-400">Faturamento Bruto</span><p className="text-2xl font-semibold mt-2">{formatCurrency(metrics.totalBruto)}</p><p className="text-xs text-slate-400 mt-1">{formatMonthBR(selectedMonth)}</p></div>
-                  <div className="bg-white rounded-2xl p-5 border border-teal-200/80"><span className="text-[11px] font-semibold uppercase text-teal-700">Estimativa Líquida</span><p className="text-2xl font-semibold text-teal-700 mt-2">{formatCurrency(metrics.totalLiquido)}</p><p className="text-xs text-slate-400 mt-1">Média: {formatCurrency(metrics.mediaHoraGeral)}/h</p></div>
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80"><span className="text-[11px] font-semibold uppercase text-slate-400">Total de Horas</span><p className="text-2xl font-semibold mt-2">{metrics.totalHoras}h</p><p className="text-xs text-slate-400 mt-1">{metrics.totalTurnos} turno(s)</p></div>
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80"><span className="text-[11px] font-semibold uppercase text-slate-400">Melhor Retorno / h</span><p className="text-lg font-semibold mt-2 truncate">{metrics.melhorVinculo ? metrics.melhorVinculo.name : 'Sem lançamentos'}</p><p className="text-xs text-teal-700 mt-1">{metrics.melhorVinculo ? `${formatCurrency(metrics.melhorVinculo.rHora)}/h` : '—'}</p></div>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                  <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden"><div className="h-1.5 bg-[#6B2137]" /><div className="p-5 space-y-2 text-xs"><div className="flex justify-between font-semibold text-sm"><span>IriMar Saúde</span><span className="text-[#6B2137]">{formatCurrency(metrics.irImar.liquido)}</span></div><p className="text-slate-500">{metrics.irImar.dias}d • {metrics.irImar.horas}h • {formatCurrency(metrics.irImar.rHoraLiquido)}/h</p><p className="text-slate-400">Part: {metrics.irImar.partQtd} • Unimed: {metrics.irImar.uniQtd} • Ret: {metrics.irImar.retQtd}</p></div></div>
-                  <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden"><div className="h-1.5 bg-teal-600" /><div className="p-5 space-y-2 text-xs"><div className="flex justify-between font-semibold text-sm"><span>HP Saúde</span><span className="text-teal-700">{formatCurrency(metrics.hpSaude.liquido)}</span></div><p className="text-slate-500">{metrics.hpSaude.dias}d • {metrics.hpSaude.horas}h • {formatCurrency(metrics.hpSaude.rHoraLiquido)}/h</p></div></div>
-                  <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden"><div className="h-1.5 bg-sky-700" /><div className="p-5 space-y-2 text-xs"><div className="flex justify-between font-semibold text-sm"><span>Online / Pix PJ</span><span className="text-sky-800">{formatCurrency(metrics.online.liquido)}</span></div><p className="text-slate-500">{metrics.online.totalAtendimentos} cons. • {metrics.online.horas}h • {formatCurrency(metrics.online.rHoraLiquido)}/h</p></div></div>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80">
-                    <h3 className="text-sm font-semibold mb-4">Bruto vs. Líquido ({formatMonthBR(selectedMonth)})</h3>
-                    <div className="h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={dashboardChartData}><CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip formatter={(v) => formatCurrency(v)} /><Legend /><Bar dataKey="Bruto" fill="#94A3B8" radius={[6, 6, 0, 0]} /><Bar dataKey="Líquido" fill="#0F766E" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
-                  </div>
-                  <div className="bg-white rounded-2xl p-5 border border-slate-200/80">
-                    <h3 className="text-sm font-semibold mb-4">Retorno Líquido por Hora (R$/h)</h3>
-                    <div className="h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={dashboardChartData}><CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip formatter={(v) => `${formatCurrency(v)}/h`} /><Bar dataKey="rHora" name="R$/Hora Líq." fill="#6B2137" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* LANÇAR DIA */}
-            {activeTab === 'lancar' && (
-              <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <div className="px-6 py-4 bg-slate-50 border-b border-slate-200/80 font-semibold">{editingId ? 'Editar Lançamento' : 'Registrar Dia de Trabalho'}</div>
-                <form onSubmit={handleSubmitRecord} className="p-6 space-y-5">
-                  <div className="grid grid-cols-3 gap-3">
-                    {companies.filter((c) => !c.hidden).map((comp) => (
-                      <button key={comp.id} type="button" onClick={() => handleClinicChange(comp.id)} style={formClinic === comp.id ? { borderColor: comp.color, backgroundColor: `${comp.color}12`, color: comp.color } : undefined} className="p-3 rounded-2xl border-2 text-left text-xs sm:text-sm font-semibold cursor-pointer border-slate-200">
-                        {comp.name}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div><label className="block text-xs font-semibold text-slate-600 mb-1">Data</label><input type="date" value={formDate} onChange={(e) => { setFormDate(e.target.value); if (formClinic === 'irImar') setFormHours(getDefaultHoursForIrImar(e.target.value)); }} required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm" /></div>
-                    <div><label className="block text-xs font-semibold text-slate-600 mb-1">Horas</label><input type="number" step="0.5" value={formHours} onChange={(e) => setFormHours(Number(e.target.value))} required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm" /></div>
-                  </div>
-                  {formClinic === 'irImar' && (
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="bg-slate-50 p-3 rounded-xl text-center"><p className="text-xs font-semibold">Particulares ({formatCurrency(settings.irImarParticular)})</p><input type="number" min="0" value={formParticulares} onChange={(e) => setFormParticulares(Number(e.target.value))} className="mt-2 w-20 text-center bg-white border rounded-lg py-1 font-semibold" /></div>
-                      <div className="bg-slate-50 p-3 rounded-xl text-center"><p className="text-xs font-semibold">Unimed ({formatCurrency(settings.irImarUnimed)})</p><input type="number" min="0" value={formUnimed} onChange={(e) => setFormUnimed(Number(e.target.value))} className="mt-2 w-20 text-center bg-white border rounded-lg py-1 font-semibold" /></div>
-                      <div className="bg-slate-50 p-3 rounded-xl text-center"><p className="text-xs font-semibold">Retornos (R$ 0)</p><input type="number" min="0" value={formRetornos} onChange={(e) => setFormRetornos(Number(e.target.value))} className="mt-2 w-20 text-center bg-white border rounded-lg py-1 font-semibold" /></div>
-                    </div>
-                  )}
-                  {formClinic === 'hpSaude' && (
-                    <div className="grid grid-cols-3 gap-3">
-                      <select value={formHpUnit} onChange={(e) => setFormHpUnit(e.target.value)} className="bg-slate-50 border rounded-xl px-3 py-2 text-sm"><option>Praia de Leste</option><option>Paranaguá</option></select>
-                      <select value={formHpType} onChange={(e) => { setFormHpType(e.target.value); setFormHours(e.target.value === '8h' ? 8 : e.target.value === '4h' ? 4 : 12); }} className="bg-slate-50 border rounded-xl px-3 py-2 text-sm"><option value="12h">12h ({formatCurrency(settings.hpPlantao12h)})</option><option value="8h">8h ({formatCurrency(settings.hpPlantao8h)})</option><option value="4h">4h ({formatCurrency(settings.hpPlantao4h)})</option></select>
-                      <input type="number" placeholder="Valor opcional" value={formHpCustomVal} onChange={(e) => setFormHpCustomVal(e.target.value)} className="bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
-                    </div>
-                  )}
-                  {formClinic === 'online' && (
-                    <div className="grid grid-cols-2 gap-3">
-                      <input type="number" min="0" value={formOnlineQtd} onChange={(e) => setFormOnlineQtd(Number(e.target.value))} placeholder="Qtd consultas" className="bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
-                      <input type="number" step="0.01" value={formOnlineCustomTotal} onChange={(e) => setFormOnlineCustomTotal(e.target.value)} placeholder="Total Pix (opcional)" className="bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
-                    </div>
-                  )}
-                  <input type="text" value={formNotes} onChange={(e) => setFormNotes(e.target.value)} placeholder="Observações (opcional)" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
-                  <button type="submit" className="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3 rounded-xl cursor-pointer">{editingId ? 'Salvar Alterações' : 'Registrar Dia'}</button>
-                </form>
-              </div>
-            )}
-
-            {/* HISTÓRICO */}
-            {activeTab === 'historico' && (
-              <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <table className="w-full text-left text-xs">
-                  <thead><tr className="bg-slate-50 border-b text-slate-500 uppercase"><th className="py-3 px-4">Data</th><th className="py-3 px-4">Vínculo</th><th className="py-3 px-4 text-center">Horas</th><th className="py-3 px-4 text-right">Bruto</th><th className="py-3 px-4 text-right">Líquido</th><th className="py-3 px-4 text-right">Ações</th></tr></thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredHistory.length === 0 ? <tr><td colSpan={6} className="py-8 text-center text-slate-400">Nenhum lançamento em {formatMonthBR(selectedMonth)}.</td></tr> : filteredHistory.map((r) => (
-                      <tr key={r.id}><td className="py-3 px-4 font-semibold">{formatDateBR(r.date)}</td><td className="py-3 px-4">{r.clinic === 'irImar' ? 'IriMar Saúde' : r.clinic === 'hpSaude' ? `HP (${r.unit})` : 'Online / Pix PJ'}</td><td className="py-3 px-4 text-center">{r.hours}h</td><td className="py-3 px-4 text-right">{formatCurrency(r.brutoTotal)}</td><td className="py-3 px-4 text-right font-semibold text-teal-700">{formatCurrency(r.liquidoTotal)}</td><td className="py-3 px-4 text-right"><button onClick={() => setRecords((prev) => prev.filter((x) => x.id !== r.id))} className="text-rose-600 cursor-pointer"><Trash2 className="w-4 h-4" /></button></td></tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* PAGAMENTOS */}
-            {activeTab === 'pagamentos' && (
-              <div className="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-4">
-                <h2 className="font-semibold text-base">Controle de Pagamentos ({enrichedPayments.length})</h2>
-                <p className="text-xs text-slate-500">Todos os recebimentos carregados do Google Sheets aparecem aqui.</p>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead><tr className="bg-slate-50 border-b text-slate-500"><th className="py-2 px-3">Comp.</th><th className="py-2 px-3">Empresa</th><th className="py-2 px-3 text-right">Previsto</th><th className="py-2 px-3 text-right">Recebido</th><th className="py-2 px-3 text-right">Falta</th><th className="py-2 px-3">Status</th></tr></thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {enrichedPayments.length === 0 ? <tr><td colSpan={6} className="py-6 text-center text-slate-400">Nenhum pagamento registrado ainda.</td></tr> : enrichedPayments.map((p) => (
-                        <tr key={p.id}><td className="py-2 px-3 font-semibold">{formatMonthBR(p.competence)}</td><td className="py-2 px-3">{p.source}</td><td className="py-2 px-3 text-right">{formatCurrency(p.expected)}</td><td className="py-2 px-3 text-right text-teal-700 font-semibold">{formatCurrency(p.received)}</td><td className="py-2 px-3 text-right text-rose-600">{formatCurrency(p.pending)}</td><td className="py-2 px-3">{p.status === 'pago' ? 'Quitado' : p.status === 'atrasado' ? 'Atrasado' : 'Em aberto'}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {/* RENDIMENTO HP (Jul-Dez/2026) */}
-            {activeTab === 'rendimento' && (
-              <div className="space-y-4">
-                <div className="bg-white rounded-2xl p-4 border border-slate-200/80 flex flex-wrap gap-3">
-                  <select value={hpMonthFilter} onChange={(e) => setHpMonthFilter(e.target.value)} className="bg-slate-50 border rounded-xl px-3 py-2 text-xs"><option value="todos">Todos os meses (Jul–Dez/2026)</option>{hpMonthsAvailable.map((m) => <option key={m} value={m}>{formatMonthBR(m)}</option>)}</select>
-                  <select value={hpUnitFilter} onChange={(e) => setHpUnitFilter(e.target.value)} className="bg-slate-50 border rounded-xl px-3 py-2 text-xs"><option value="todas">Todas as Unidades</option><option value="Praia de Leste">Praia de Leste</option><option value="Paranaguá">Hospital de Paranaguá</option></select>
-                </div>
-                <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                  <table className="w-full text-left text-xs">
-                    <thead><tr className="bg-slate-50 border-b text-slate-500"><th className="py-3 px-4">Data</th><th className="py-3 px-4">Unidade / Turno</th><th className="py-3 px-4 text-center">Pacientes</th><th className="py-3 px-4 text-center">Pico (min)</th><th className="py-3 px-4">Obs</th></tr></thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {filteredHpPerf.map((row) => (
-                        <tr key={row.id}><td className="py-2.5 px-4 font-semibold">{formatDateBR(row.date)}</td><td className="py-2.5 px-4">{row.unit} • {row.shiftType}</td><td className="py-2.5 px-4 text-center font-semibold">{row.totalPatients}</td><td className="py-2.5 px-4 text-center">{row.avgPeakMin} min</td><td className="py-2.5 px-4 text-slate-500">{row.notes}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {/* CONFIGURAÇÕES */}
-            {activeTab === 'config' && (
-              <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/80 p-6 space-y-5">
-                <h2 className="font-semibold text-base">Configurações e Conexão Google Sheets</h2>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">URL do Google Apps Script (Web App)</label>
-                  <input type="text" value={sheetsUrl} onChange={(e) => setSheetsUrl(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono" />
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div><label className="block font-semibold mb-1">Fixo IriMar</label><input type="number" value={settings.irImarFixoMensal} onChange={(e) => setSettings({ ...settings, irImarFixoMensal: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
-                  <div><label className="block font-semibold mb-1">Part. IriMar</label><input type="number" value={settings.irImarParticular} onChange={(e) => setSettings({ ...settings, irImarParticular: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
-                  <div><label className="block font-semibold mb-1">Unimed IriMar</label><input type="number" value={settings.irImarUnimed} onChange={(e) => setSettings({ ...settings, irImarUnimed: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
-                  <div><label className="block font-semibold mb-1">Consulta Online</label><input type="number" value={settings.onlineConsulta} onChange={(e) => setSettings({ ...settings, onlineConsulta: Number(e.target.value) })} className="w-full bg-slate-50 border rounded-xl px-3 py-2" /></div>
-                </div>
-              </div>
-            )}
-          </main>
-        </div>
-      );
-    }
-
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
-  </script>
-</body>
-</html>
+          showToast(
+            'O navegador bloqueou a leitura direta (normal se
