@@ -53,8 +53,7 @@
       Building2, Stethoscope, Laptop, Calendar, Clock, TrendingUp, DollarSign,
       Plus, Minus, CheckCircle2, AlertCircle, Activity, Upload, X, Loader2,
       Wallet, Eye, EyeOff, AlertTriangle, Check, RefreshCw, ChevronDown,
-      ChevronUp, ChevronLeft, ChevronRight, Printer, Sparkles, Scale, FileText,
-      CloudUpload, CloudDownload
+      ChevronUp, ChevronLeft, ChevronRight, Printer, Sparkles, Scale, FileText
     } = window.lucideReact || window.LucideReact;
     const {
       ResponsiveContainer, BarChart, Bar, ScatterChart, Scatter, ZAxis, Cell,
@@ -562,12 +561,12 @@
                 </div>
 
                 <button onClick={handleSaveToSheets} disabled={syncingSheets} className="inline-flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-xs font-medium px-3.5 py-2 rounded-xl transition cursor-pointer">
-                  {syncingSheets ? <Loader2 className="w-4 h-4 animate-spin" /> : <CloudUpload className="w-4 h-4" />}
+                  {syncingSheets ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                   <span>Salvar no Sheets</span>
                 </button>
 
                 <button onClick={handleLoadFromSheets} disabled={syncingSheets} className="inline-flex items-center gap-1.5 bg-teal-50 hover:bg-teal-100 disabled:opacity-60 text-teal-800 border border-teal-200 text-xs font-medium px-3.5 py-2 rounded-xl transition cursor-pointer">
-                  <CloudDownload className="w-4 h-4" />
+                  <Download className="w-4 h-4" />
                   <span>Carregar do Sheets</span>
                 </button>
 
